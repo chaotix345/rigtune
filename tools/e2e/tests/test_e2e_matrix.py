@@ -9,6 +9,7 @@ import shlex
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -31,7 +32,34 @@ def repo_with(*nodes, sodium=True):
 class MatrixTest(unittest.TestCase):
     def test_the_release_tier_uses_every_released_jar(self):
         rows = e2e_matrix.rows(REPO, "release")
-        self.assertEqual(set(self_update_e2e.RELEASED), {r["old"] for r in rows if r["old"]})
+        live = {v for v in self_update_e2e.RELEASED if e2e_matrix.node_of(v) not in e2e_matrix.RETIRED}
+        self.assertEqual(live, {r["old"] for r in rows if r["old"]})
+
+    def test_no_node_is_retired_while_it_is_still_in_versions(self):
+        self.assertEqual(set(), e2e_matrix.RETIRED & set(e2e_matrix.gametest_matrix.nodes(REPO)))
+
+    def test_a_row_on_a_retired_node_is_an_error_not_a_dropped_row(self):
+        # Every table that pins a row to a node: the brand leg and 0.1.0's seeds (DEFAULT_NODE), the stale seeds, the
+        # handover. A retired node's rows would otherwise just vanish, as nodes() no longer lists it.
+        root = repo_with("26.3")
+        for tier in e2e_matrix.TIERS:
+            with mock.patch.object(e2e_matrix, "RETIRED", frozenset({"26.2"})):
+                with self.assertRaisesRegex(ValueError, r"brand-theseus.*26\.2"):
+                    e2e_matrix.rows(root, tier)
+        tables = {"DEFAULT_NODE": "26.3", "SEEDS": {}}
+        for table, value, row in (("STALE_SEEDS", {"s": "26.2"}, "seeded-s"), ("SEEDS", {"s": "0.4.0+mc26.2"}, "seeded-s"),
+                                  ("HANDOVER_FROM", "0.4.0+mc26.2", "handover-from-0.4.0-dh")):
+            patched = dict(tables, STALE_SEEDS={}, HANDOVER_FROM="0.4.0+mc26.3")
+            patched[table] = value
+            with mock.patch.multiple(e2e_matrix, RETIRED=frozenset({"26.2"}), **patched):
+                with self.assertRaisesRegex(ValueError, re.escape(row) + r".*26\.2"):
+                    e2e_matrix.rows(root, "release")
+
+    def test_a_retired_node_s_released_jars_are_skipped(self):
+        # RELEASED keeps a retired node's jars (self_update_e2e.py); their upgrade and downgrade rows are per node.
+        with mock.patch.multiple(e2e_matrix, RETIRED=frozenset({"26.2"}), DEFAULT_NODE="26.3", SEEDS={}, STALE_SEEDS={}):
+            rows = e2e_matrix.rows(repo_with("26.3"), "release")
+        self.assertEqual({"26.3"}, {r["mc"] for r in rows})
 
     def test_the_push_tier_is_the_newest_release_to_new_on_each_node(self):
         rows = e2e_matrix.rows(REPO, "push")

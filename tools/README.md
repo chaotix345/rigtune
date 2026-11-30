@@ -30,6 +30,9 @@ It requires only the Python 3.11+ standard library (no `pip install` needed).
    Minecraft version (say 26.4) becomes a target only once it's a node, and its hotfixes
    never push out an older node. Every hotfix stays a target while its node does (a player
    can be on any of them), so the list grows by one per hotfix until the node is dropped.
+   `RULES_ONLY_VERSIONS` in `update_rules.py` (`("26.2",)`) are targets too, with their
+   hotfixes, whether or not they're still nodes: the rules keep an `availability` for a
+   dropped version that installed older releases still run on.
    `settings.gradle` is always read from this repository (the parent of `tools/`), also
    with `--out-dir`. `--mc-versions 26.2,26.3` overrides the whole list.
 3. For each target version, lists `Packwiz/{version}/mods/*.pw.toml` in

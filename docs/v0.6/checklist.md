@@ -36,7 +36,7 @@ Charlie", 16 Nov). 26.2 is the committed version, so it moves with the drop (MC_
 DESIGN.md line 344).
 
 Rules (live on merge; CLAUDE.md "Hard rules"). Do this first:
-- [ ] **Decided (HQ, 25 Nov): keep 26.2 in the rules through a rules-only list, until the 26.5 port.** PR B adds
+- [x] **Decided (HQ, 25 Nov): keep 26.2 in the rules through a rules-only list, until the 26.5 port.** PR B adds
       `RULES_ONLY_VERSIONS = ("26.2",)` to `tools/update_rules.py`, so the rules keep a 26.2 `availability` after the
       node is gone. Why: `tools/update_rules.py` takes its target versions from `settings.gradle` (tools/README.md
       "What it does" step 2), so without the list the next run, by hand or by the Monday bot, would write rules with
@@ -44,6 +44,8 @@ Rules (live on merge; CLAUDE.md "Hard rules"). Do this first:
       mod count as available with "(availability not confirmed)" (`Recommender.java:517-529`, RULES_SCHEMA.md line
       120). Online it asks Modrinth and isn't affected. `--mc-versions` in `update-rules.yml` was the alternative, but
       it turns off hotfix discovery.
+      **Done ahead of PR B (30 Nov):** `RULES_ONLY_VERSIONS = ("26.2",)` and `target_nodes()` in `update_rules.py`;
+      today's output is unchanged, and with the node gone the run still targets 26.2. PR B needs no rules-tool edit.
 - [ ] `rules/source/knowledge.json:375` (vulkanmod: "has no Minecraft 26.2 release") and `:1049` (mixintrace-reborn:
       "no Fabric build for 26.2 or 26.3"): reword for 26.3 and 26.4 when you regenerate (section 8).
 
@@ -75,6 +77,9 @@ Gradle project is gone:
       `brand-theseus` and both stale seeds to 26.3 (the seeds name `+mc26.2` mod jars), drop `upgrade-from-0.1.0`
       (0.1.0 was built for 26.2 only) and `seeded-v010-dh`, and make `e2e_matrix.py` fail loudly when a row names a
       retired node (a `RETIRED` set) instead of dropping it.
+      **`RETIRED` landed ahead of PR B (30 Nov), empty:** `rows()` raises when the brand leg, a seed, a stale seed or the
+      handover names a node in it; RELEASED's jars for it are skipped. PR B adds `"26.2"` to it and moves or drops
+      those rows (the error lists any it missed).
 - [ ] `tools/e2e/self_update_e2e.py:56-60` (`RELEASED` keeps the 26.2 jars; fine if unused) and `:1538` (`--mc`
       defaults to `26.2`).
 - [ ] `tools/ci_streak.py:29` `REQUIRED_LEGS` names `"26.2, OpenGL"`. Replace it with the 26.4 legs.

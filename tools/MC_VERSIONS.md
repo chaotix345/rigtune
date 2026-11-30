@@ -271,3 +271,6 @@ Remove it from `versions` in `settings.gradle`, delete `versions/<mc>/`, and del
 branches only it used (Stonecutter doesn't prune them). A swap in `build.gradle` whose old text
 no remaining node uses becomes plain code (the extract swaps once 26.3 is dropped). If it was the committed version
 (`vcsVersion`), move `vcsVersion`, `stonecutter.active` and the version build.yml checks together.
+The rules keep it only if it's in `RULES_ONLY_VERSIONS` (`tools/update_rules.py`); otherwise the next rules run
+drops its `availability`, and an installed release on it, offline, counts every mod as available. Add it to
+`RETIRED` in `tools/e2e/e2e_matrix.py`, which then refuses any E2E row still pinned to it.

@@ -708,7 +708,32 @@ class MainTargetTests(unittest.TestCase):
             code, seen = self.run_main([])
         nodes.assert_called_once_with(repo / "settings.gradle")
         self.assertEqual(code, 1)
-        self.assertEqual(seen, {"override": None, "nodes": ur.stonecutter_nodes(repo / "settings.gradle")})
+        self.assertEqual(seen, {"override": None, "nodes": ur.target_nodes(ur.stonecutter_nodes(repo / "settings.gradle"))})
+
+    def test_a_rules_only_version_is_kept_after_its_node_is_removed(self):
+        with mock.patch.object(ur, "RULES_ONLY_VERSIONS", ("26.2",)), \
+                mock.patch.object(ur, "stonecutter_nodes", return_value=["26.3", "26.4"]):
+            code, seen = self.run_main([])
+        self.assertEqual(seen["nodes"], ["26.3", "26.4", "26.2"])
+
+    def test_a_rules_only_version_that_is_also_a_node_is_not_duplicated(self):
+        with mock.patch.object(ur, "RULES_ONLY_VERSIONS", ("26.2",)), \
+                mock.patch.object(ur, "stonecutter_nodes", return_value=["26.2", "26.3"]):
+            code, seen = self.run_main([])
+        self.assertEqual(seen["nodes"], ["26.2", "26.3"])
+
+    def test_rules_only_versions_are_targets_with_their_hotfix_releases(self):
+        self.assertEqual(ur.RULES_ONLY_VERSIONS, ("26.2",))
+        with mock.patch.object(ur, "RULES_ONLY_VERSIONS", ("26.1",)):
+            nodes = ur.target_nodes(["26.3", "26.4"])
+        self.assertEqual(ur.resolve_target_versions(TargetVersionTests().client(), None, nodes),
+                         ["26.4.1", "26.4", "26.3.2", "26.3.1", "26.3", "26.1.2", "26.1"])
+
+    def test_the_override_ignores_rules_only_versions(self):
+        with mock.patch.object(ur, "RULES_ONLY_VERSIONS", ("26.2",)), \
+                mock.patch.object(ur, "stonecutter_nodes", side_effect=AssertionError("read settings.gradle")):
+            code, seen = self.run_main(["--mc-versions", "26.3"])
+        self.assertEqual(seen, {"override": "26.3", "nodes": None})
 
     def test_mc_versions_override_skips_the_settings(self):
         with mock.patch.object(ur, "stonecutter_nodes", side_effect=AssertionError("read settings.gradle")):

@@ -43,6 +43,9 @@ NO_SODIUM_UNDO = (("undo", ["--scenario", "undo"]), ("helper-kill", ["--scenario
 DOWNGRADE_TO = ("0.4.0", "0.3.0")
 # vg §1.5's generated seed as the hand-over 0.2.0+ keep (--scenario handover): the released version it starts from, on its node.
 HANDOVER_FROM = "0.4.0+mc26.3"
+# Nodes removed from versions/ (docs/v0.6/checklist.md section 2). A row the tables above pin to one is an error, since
+# nodes() no longer lists it and the row would just vanish. RELEASED's jars for one are skipped: those rows are per node.
+RETIRED = frozenset()
 
 
 def node_of(version):
@@ -72,6 +75,12 @@ def rows(root, tier):
     """The tier's rows, node by node in version order."""
     if tier not in TIERS:
         raise ValueError("unknown tier " + tier)
+    pinned = [("brand-theseus", DEFAULT_NODE), ("handover-from-" + core(HANDOVER_FROM) + "-dh", node_of(HANDOVER_FROM))]
+    pinned += [("seeded-" + seed, node_of(version)) for seed, version in SEEDS.items()]
+    pinned += [("seeded-" + seed, node) for seed, node in STALE_SEEDS.items()]
+    retired = ["{} on {}".format(row_id, mc) for row_id, mc in pinned if mc in RETIRED]
+    if retired:
+        raise ValueError("rows on a retired node (move or drop them in e2e_matrix.py): " + ", ".join(retired))
     out = []
     for mc in gametest_matrix.nodes(root):
         releases = sorted((v for v in self_update_e2e.RELEASED if node_of(v) == mc), key=_key, reverse=True)
