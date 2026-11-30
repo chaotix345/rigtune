@@ -891,6 +891,16 @@ def stonecutter_nodes(settings_path):
     return re.findall(r"""["']([^"']+)["']""", lists[0])
 
 
+# Versions the rules keep an availability for, with their hotfix releases, even after their Stonecutter node is gone:
+# installed 0.5.2 on 26.2 reads these rules, and offline a missing version counts every mod as available
+# (docs/v0.6/checklist.md section 2). 26.2 stays until the 26.5 port.
+RULES_ONLY_VERSIONS = ("26.2",)
+
+
+def target_nodes(nodes):
+    return list(nodes) + [v for v in RULES_ONLY_VERSIONS if v not in nodes]
+
+
 def default_opener(request):
     try:
         with urllib.request.urlopen(request, timeout=30) as resp:
@@ -1538,7 +1548,7 @@ def main(argv=None):
     nodes = None
     if not args.mc_versions:
         try:
-            nodes = stonecutter_nodes(repo_root / "settings.gradle")
+            nodes = target_nodes(stonecutter_nodes(repo_root / "settings.gradle"))
         except UpdateRulesError as e:
             print(f"error: {e}", file=sys.stderr)
             return 1
