@@ -752,6 +752,31 @@ class MainTest(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertEqual(err, "mc_apidiff: unexpected error: ValueError: not a class file\n")
 
+    def test_loader_option_checks_one_version_against_another_loader(self):
+        self.cache("26.8", [ClassWriter("net/minecraft/A").method("tick", "()V"), options()])
+        modules = self.gradle / "caches" / "modules-2" / "files-2.1" / "net.fabricmc" / "fabric-loader"
+        loader = "net/fabricmc/loader/api/FabricLoader"
+        jar_with(modules / "0.19.5" / "h" / "fabric-loader-0.19.5.jar",
+                 [ClassWriter(loader).method("getConfigDir", "()Ljava/nio/file/Path;")])
+        jar_with(modules / "0.18.0" / "h" / "fabric-loader-0.18.0.jar", [ClassWriter(loader)])
+        user = ClassWriter("io/github/chaotix345/rigtune/client/Config")
+        user.ref("imethod", loader, "getConfigDir", "()Ljava/nio/file/Path;")
+        (self.probe_file.parent / "Config.class").write_bytes(user.bytes())
+
+        def run(*extra):
+            out, err = io.StringIO(), io.StringIO()
+            code = mad.main(["26.8", "26.8", "--gradle-home", str(self.gradle), *extra], root=self.root, out=out, err=err)
+            return code, out.getvalue(), err.getvalue()
+
+        code, out, err = run("--loader", "0.19.5")
+        self.assertEqual(code, 0, out + err)
+        self.assertIn("Classpath 26.8 (Loader 0.19.5): ", out)
+        self.assertIn("RigTune bytecode: skipped (one build, checked against two Loaders)", out)
+        code, out, err = run("--loader", "0.18.0")
+        self.assertEqual(code, 1, out + err)
+        self.assertIn("mc_apidiff 26.8 (Loader 0.19.5) -> 26.8 (Loader 0.18.0)", out)
+        self.assertIn(f"MISSING method {loader}.getConfigDir()Ljava/nio/file/Path;: not found on the new version", out)
+
     def test_no_compiled_classes_exits_2(self):
         code, out, err = self.run_main("--sets", "gametest")
         self.assertEqual(code, 2)
