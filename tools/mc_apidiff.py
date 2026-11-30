@@ -4,7 +4,7 @@ classes reference in Minecraft, its libraries, Fabric Loader, Fabric API and Mod
 versions' jars (from the Gradle and Loom caches), every referenced class is javap-diffed, and the strings RigTune
 uses by name (reflection, the mixin target) are checked. See tools/MC_VERSIONS.md.
 
-    python tools/mc_apidiff.py <prev> <mc> [--fabric-api V] [--modmenu V] [--out DIR]
+    python tools/mc_apidiff.py <prev> <mc> [--fabric-api V] [--modmenu V] [--loader V] [--out DIR]
 """
 
 import argparse
@@ -901,7 +901,7 @@ def _bytecode_differs(bytecode):
     return bool(bytecode and (bytecode["diffs"] or bytecode["only_old"] or bytecode["only_new"]))
 
 
-def render_summary(prev, mc, raw, analysis, classpaths, class_status, bytecode, sets_dir):
+def render_summary(prev, mc, raw, analysis, classpaths, class_status, bytecode, sets_dir, same_build=False):
     a = analysis
     lines = [f"mc_apidiff {prev} -> {mc}", ""]
     counts = ", ".join(f"{k} {v}" for k, v in raw.class_count.items())
@@ -958,7 +958,9 @@ def render_summary(prev, mc, raw, analysis, classpaths, class_status, bytecode, 
             if len(change[key]) > 5:
                 lines.append(f"      {sign} ... {len(change[key]) - 5} more in report.json")
     lines.append("")
-    if bytecode is None:
+    if same_build:
+        lines.append("RigTune bytecode: skipped (one build, checked against two Loaders)")
+    elif bytecode is None:
         lines.append(f"RigTune bytecode: skipped (versions/{mc}/build/classes/java doesn't exist: {mc} isn't a built node)")
     else:
         lines.append(f"RigTune bytecode ({prev} build vs {mc} build): {bytecode['compared']} classes compared, "
@@ -997,17 +999,22 @@ def _run(args, root, out):
                          f":{args.prev}:compileE2eUndoJava :{args.prev}:compileE2eJava -Pe2e.oldJar=<rigtune-0.1.0.jar>")
     missing_sets = [s for s in sets if s not in old_dirs]
     loader = read_properties(root / "gradle.properties").get("loader_version")
+    new_loader = args.loader or loader
+    prev_label, mc_label = args.prev, args.mc
+    if args.prev == args.mc:
+        prev_label, mc_label = f"{args.prev} (Loader {loader})", f"{args.mc} (Loader {new_loader})"
     classpaths = {
-        args.prev: find_classpath(args.prev, node_props(root, args.prev), loader, gradle_home),
-        args.mc: find_classpath(args.mc, node_props(root, args.mc, args.fabric_api, args.modmenu), loader, gradle_home),
+        prev_label: find_classpath(args.prev, node_props(root, args.prev), loader, gradle_home),
+        mc_label: find_classpath(args.mc, node_props(root, args.mc, args.fabric_api, args.modmenu), new_loader,
+                                 gradle_home),
     }
     raw = collect_rigtune((label, path.read_bytes()) for label, path in class_files(old_dirs))
     old_index = new_index = None
     try:
         with tempfile.TemporaryDirectory(prefix="mc_apidiff-") as work:
             jdk = JdkClasses(jimage, java_home / "lib" / "modules", work)
-            old_index = ClassIndex(classpaths[args.prev].jars, fallback=jdk)
-            new_index = ClassIndex(classpaths[args.mc].jars, fallback=jdk)
+            old_index = ClassIndex(classpaths[prev_label].jars, fallback=jdk)
+            new_index = ClassIndex(classpaths[mc_label].jars, fallback=jdk)
             analysis = analyse(raw, old_index, new_index)
             both = sorted(t for t in analysis.scope.types if t not in analysis.missing_classes)
             old_blocks = javap_blocks(javap, old_index, both)
@@ -1017,10 +1024,11 @@ def _run(args, root, out):
             if index is not None:
                 index.close()
     class_status = class_statuses(both, old_blocks, new_blocks)
-    new_dirs = class_dirs(root, args.mc, sets)
+    new_dirs = class_dirs(root, args.mc, sets) if args.mc != args.prev else None
     bytecode = bytecode_diffs(javap, old_dirs, new_dirs) if new_dirs else None
     sets_dir = f"versions/{args.prev}/build/classes/java"
-    lines = render_summary(args.prev, args.mc, raw, analysis, classpaths, class_status, bytecode, sets_dir)
+    lines = render_summary(prev_label, mc_label, raw, analysis, classpaths, class_status, bytecode, sets_dir,
+                           same_build=args.mc == args.prev)
     if missing_sets:
         lines.insert(3, f"  not compiled, so not checked: {', '.join(missing_sets)}")
     for line in lines:
@@ -1030,7 +1038,7 @@ def _run(args, root, out):
         target.mkdir(parents=True, exist_ok=True)
         (target / "summary.txt").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
         report = {
-            "prev": args.prev, "mc": args.mc, "class_count": raw.class_count, "missing_sets": missing_sets,
+            "prev": prev_label, "mc": mc_label, "class_count": raw.class_count, "missing_sets": missing_sets,
             "classpath": {v: cp.description for v, cp in classpaths.items()},
             "member_refs": analysis.refs, "overrides": analysis.overrides, "abstract": analysis.abstract,
             "classes": class_status, "missing_classes": analysis.missing_classes,
@@ -1043,7 +1051,7 @@ def _run(args, root, out):
         }
         (target / "report.json").write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8", newline="\n")
         for name in (n for n, s in class_status.items() if s == "DIFF"):
-            diff = difflib.unified_diff(old_blocks[name].splitlines(), new_blocks[name].splitlines(), args.prev, args.mc,
+            diff = difflib.unified_diff(old_blocks[name].splitlines(), new_blocks[name].splitlines(), prev_label, mc_label,
                                         n=1, lineterm="")
             text = "\n".join(diff) + "\n"
             change = analysis.string_changes.get(name)
@@ -1051,7 +1059,7 @@ def _run(args, root, out):
                 text += f"\nString constants removed: {change['removed']}\nString constants added: {change['added']}\n"
             (target / f"diff-{name.replace('/', '.')}.txt").write_text(text, encoding="utf-8", newline="\n")
         if args.dumps:
-            for version, blocks in ((args.prev, old_blocks), (args.mc, new_blocks)):
+            for version, blocks in ((prev_label, old_blocks), (mc_label, new_blocks)):
                 text = "\n".join(blocks[n] for n in sorted(blocks)) + "\n"
                 (target / f"dump-{version}.txt").write_text(text, encoding="utf-8", newline="\n")
     problems = breaking(analysis) + incomplete(analysis) + [n for n, s in class_status.items() if s == "NO DUMP"]
@@ -1066,6 +1074,8 @@ def main(argv=None, *, root=None, out=None, err=None):
     parser.add_argument("mc", help="the version to check against, e.g. 26.4-snapshot-1")
     parser.add_argument("--fabric-api", help="Fabric API version for <mc> (default: versions/<mc>/gradle.properties)")
     parser.add_argument("--modmenu", help="Mod Menu version for <mc> (default: versions/<mc>/gradle.properties)")
+    parser.add_argument("--loader", help="Fabric Loader version for <mc> (default: loader_version in gradle.properties); "
+                        "with <prev> = <mc> it checks RigTune against another Loader only")
     parser.add_argument("--sets", default=",".join(DEFAULT_SETS), help="source sets to read (default: %(default)s)")
     parser.add_argument("--gradle-home", help="Gradle user home (default: $GRADLE_USER_HOME or ~/.gradle)")
     parser.add_argument("--out", help="write summary.txt, report.json and the class diffs to this directory")

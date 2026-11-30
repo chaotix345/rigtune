@@ -142,7 +142,9 @@ Nov), so expect the same list on the release and recheck the lines.
 
 - [x] `gradle.properties:10` `loader_version=0.19.5` becomes `0.20.1` (PR A). Keep `"fabricloader": ">=0.19.5"` in
       `src/main/resources/fabric.mod.json:36` (fabric-loader-0.20.md "Options and costs", option 1). Add no extra
-      CI leg.
+      CI leg. The review's ask, mc_apidiff against Loader 0.19.5, ran on 30 Nov. The 26.2 and 26.3 classes link on
+      0.19.5 with nothing missing or changed, so `>=0.19.5` stays (docs/research/fabric-loader-0195-linkcheck.md).
+      Rerun `python tools/mc_apidiff.py 26.3 26.3 --loader 0.19.5` if the Loader code changes before the release.
 - [x] Check Fabric API for 26.4's own `fabricloader` requirement. 0.167.1+26.4 (for 26.4-pre-1) and its modules
       declare `"fabricloader": ">=0.20.0"`. Option 3 (raise RigTune's minimum) still gains nothing: on 26.4, Fabric API
       already makes Loader enforce 0.20, and raising ours would only turn away 26.3 players on Loader 0.19.x. Kept

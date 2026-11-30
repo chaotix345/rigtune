@@ -126,17 +126,20 @@ Tests: `tools/tests/test_add_mc_version.py`, offline, with trimmed copies of the
 export JAVA_HOME=<JDK 25>
 ./gradlew :<prev>:classes :<prev>:clientClasses :<prev>:gametestClasses \
     :<prev>:compileE2eUndoJava :<prev>:compileE2eJava -Pe2e.oldJar=<rigtune-0.1.0.jar from the v0.1.0 release>
-python tools/mc_apidiff.py <prev> <mc> [--fabric-api V --modmenu V] [--out DIR] [--dumps]
+python tools/mc_apidiff.py <prev> <mc> [--fabric-api V --modmenu V] [--loader V] [--out DIR] [--dumps]
 ```
 
 `<prev>` is a node whose classes are compiled (`versions/<prev>/build/classes/java/`); `<mc>` is the
 version to check. The Fabric API and Mod Menu versions come from each node's `gradle.properties`;
 for a version that isn't a node, pass `--fabric-api` and `--modmenu` (the ones
 `add_mc_version.py --dry-run` picks). Both sides use the Fabric Loader named by `loader_version` in
-`gradle.properties`, so it doesn't compare Loader versions. The build compiles against 0.20.1 while
-`fabric.mod.json` accepts `>=0.19.5`; `./gradlew build -Ploader_version=0.19.5` checks that nothing
-needs 0.20 (CONTRIBUTING.md). `--sets` changes the source sets it reads (default
-`main,client,gametest,e2e,e2eUndo`; a set that isn't compiled is listed as not checked).
+`gradle.properties` unless `--loader V` sets the Loader for `<mc>`. The build compiles against 0.20.1
+while `fabric.mod.json` accepts `>=0.19.5`, so check the floor with `<prev>` = `<mc>`:
+`python tools/mc_apidiff.py 26.3 26.3 --loader 0.19.5`. Then only the Loader jar differs, the labels
+read `26.3 (Loader 0.20.1)` and `26.3 (Loader 0.19.5)`, and the bytecode step is skipped (it's one build).
+The 30 Nov run is in docs/research/fabric-loader-0195-linkcheck.md. `./gradlew build -Ploader_version=0.19.5`
+also checks that the source compiles against 0.19.5 (CONTRIBUTING.md). `--sets` changes the source sets it
+reads (default `main,client,gametest,e2e,e2eUndo`; a set that isn't compiled is listed as not checked).
 
 What it checks:
 
