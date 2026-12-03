@@ -43,7 +43,7 @@ Background and the evidence behind the policy: docs/research/v0.3/mc-versions.md
 ## Adding a version
 
 1. When Fabric announces the version, read its blog post. Upgrade Loom and Gradle on their own
-   first if it asks (Loom 1.18 needs Gradle 9.7 or newer).
+   first if it asks (Loom 1.19 needs Gradle 9.8 or newer).
 2. `python tools/add_mc_version.py <mc>`, then `./gradlew :<mc>:build` (with `JAVA_HOME` set to
    JDK 25).
 3. Fix compile errors with `//? if >=<mc> {` blocks. A signature that changes in many files at
