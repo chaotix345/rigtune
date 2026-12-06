@@ -1,12 +1,15 @@
 """tools/ci_streak.py's counting rules (docs/v0.5/SPEC.md AC1g.1) on fixture gh JSON."""
 
+import shutil
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import ci_streak as cs  # noqa: E402
+import gametest_matrix as gm  # noqa: E402
 
 GREEN_JOBS = [{"name": name, "conclusion": "success", "startedAt": "2026-09-27T01:00:00Z", "completedAt": "2026-09-27T01:08:00Z"}
               for name in ("java", "python", "gametest-matrix", "rules-consistency", "rules-v1-compat",
@@ -24,6 +27,26 @@ def jobs_with(**changes):
         if job["name"] in changes:
             job["conclusion"] = changes[job["name"]]
     return jobs
+
+
+class RequiredLegsTests(unittest.TestCase):
+    def nodes(self, *names):
+        root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root)
+        for name in names:
+            (root / "versions" / name).mkdir(parents=True)
+        return root
+
+    # The legs a streak requires are build.yml's game-test matrix (tools/gametest_matrix.py), so a node swap changes both.
+    def test_todays_nodes_give_todays_legs(self):
+        self.assertEqual(("26.2, OpenGL", "26.3, OpenGL", "26.3, Vulkan"), cs.required_legs(self.nodes("26.2", "26.3")))
+
+    def test_the_0_6_0_nodes_give_their_legs(self):
+        self.assertEqual(("26.3, OpenGL", "26.3, Vulkan", "26.4, OpenGL", "26.4, Vulkan"), cs.required_legs(self.nodes("26.3", "26.4")))
+
+    def test_required_legs_are_the_repos_matrix(self):
+        self.assertEqual(tuple("%s, %s" % (leg["mc"], leg["backend"]) for leg in gm.legs(Path(cs.__file__).resolve().parent.parent)),
+                         cs.REQUIRED_LEGS)
 
 
 class StreakTests(unittest.TestCase):

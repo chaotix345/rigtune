@@ -82,7 +82,8 @@ Gradle project is gone:
       those rows (the error lists any it missed).
 - [ ] `tools/e2e/self_update_e2e.py:56-60` (`RELEASED` keeps the 26.2 jars; fine if unused) and `:1538` (`--mc`
       defaults to `26.2`).
-- [ ] `tools/ci_streak.py:29` `REQUIRED_LEGS` names `"26.2, OpenGL"`. Replace it with the 26.4 legs.
+- [x] `tools/ci_streak.py` `REQUIRED_LEGS` now comes from `gametest_matrix.legs()` (versions/*/), so the node swap
+      changes it with no edit there; only `test_ci_streak`'s 26.2 job fixtures need updating.
 - [ ] Python tests that name 26.2: `test_add_mc_version`, `test_check_rules_v1`, `test_ci_streak`,
       `test_gametest_matrix`, `test_modrinth_project`, `test_projection`, `test_rules_v05`, `test_update_rules`
       (`tools/tests/`). Most use fixtures and should pass unchanged; the gate shows which don't.

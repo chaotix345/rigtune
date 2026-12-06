@@ -25,8 +25,18 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
+import gametest_matrix
+
 REQUIRED_JOBS = ("java", "python", "gametest-matrix", "rules-consistency", "rules-v1-compat")
-REQUIRED_LEGS = ("26.2, OpenGL", "26.3, OpenGL", "26.3, Vulkan")
+
+
+def required_legs(root):
+    """build.yml's game-test legs (tools/gametest_matrix.py, from versions/*/): ("26.2, OpenGL", ...)."""
+    return tuple("%s, %s" % (leg["mc"], leg["backend"]) for leg in gametest_matrix.legs(root))
+
+
+# From this checkout's versions/, not the --branch being counted.
+REQUIRED_LEGS = required_legs(Path(__file__).resolve().parent.parent)
 # review-11 CI-1: jobs of the reusable e2e.yml that build.yml's runs skip by design: `jars` (build.yml passes its own jars)
 # and the release tier's legs. Skipped, they neither count against a run nor for it; any other skipped job breaks.
 DESIGN_SKIPPED = ("e2e / jars", "e2e / stutter script", "e2e / battery OSHI leg")
