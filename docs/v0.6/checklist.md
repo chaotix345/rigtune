@@ -171,9 +171,9 @@ Nov), so expect the same list on the release and recheck the lines.
       already makes Loader enforce 0.20, and raising ours would only turn away 26.3 players on Loader 0.19.x. Kept
       `>=0.19.5` (HQ's decision, 25 Nov). 0.169.0+26.4 (for rc-1) still declares `>=0.20.0` (checked 6 Dec). Recheck
       on the stable 26.4 Fabric API.
-- [ ] `versions/26.3/gradle.properties` pins Fabric API `0.161.0+26.3`; move it to the newest 26.3 build
-      (0.169.0+26.3 on 6 Dec). Consider the others there too. On 6 Dec the node pins Sodium mc26.3-0.9.2 (newest
-      release mc26.3-0.9.3, 21 Nov), Iris 1.11.6 (newest 1.12.3, 5 Dec) and Mod Menu 21.0.0 (newest 21.0.2).
+- [x] `versions/26.3/gradle.properties` pins moved (PR #142, 7 Dec): Fabric API 0.168.0+26.3 (newest release;
+      0.169.0 is a beta), Sodium mc26.3-0.9.4, Iris 1.12.3. The 26.3 jar is byte-identical. Mod Menu stays 21.0.0.
+      Findings: docs/research/mc263-mods-2026-12.md.
 
 ## 6. The v0.6 backlog
 
