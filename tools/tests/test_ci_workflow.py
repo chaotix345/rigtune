@@ -342,36 +342,99 @@ class ArtifactRetentionTests(unittest.TestCase):
 
 
 class CentralFallbackTests(unittest.TestCase):
-    # The workflows that resolve through tools/ci/retry.sh opt in; release.yml doesn't (HQ's call).
-    def test_the_build_e2e_and_canary_workflows_opt_in(self):
-        for name in ("build.yml", "e2e.yml", "snapshot-canary.yml"):
+    # build.yml and the canary opt in, e2e.yml unless its caller passes central-fallback: false, which release.yml does:
+    # a release resolves from Maven Central only (HQ, 8 Dec 2026).
+    def test_build_e2e_and_canary_opt_in_and_release_never_does(self):
+        for name in ("build.yml", "snapshot-canary.yml"):
             self.assertRegex((WORKFLOWS / name).read_text(encoding="utf-8"), r"(?m)^  MAVEN_CENTRAL_FALLBACK: 1$", name)
+        e2e = (WORKFLOWS / "e2e.yml").read_text(encoding="utf-8")
+        self.assertRegex(e2e, r"(?m)^  MAVEN_CENTRAL_FALLBACK: \$\{\{ inputs\.central-fallback && 1 \|\| 0 \}\}$")
+        self.assertEqual(2, len(re.findall(r"(?m)^      central-fallback:\n(?:        .*\n)*?        default: true$", e2e)))
+        self.assertNotIn("central-fallback", (WORKFLOWS / "build.yml").read_text(encoding="utf-8"), "build.yml keeps the default")
+        release = (WORKFLOWS / "release.yml").read_text(encoding="utf-8")
+        self.assertNotRegex(release, r"MAVEN_CENTRAL_FALLBACK")
+        e2e_call = re.search(r"(?ms)^  e2e:\n(.*?)(?=^  \S)", release).group(1)
+        self.assertIn("uses: ./.github/workflows/e2e.yml", e2e_call)
+        self.assertRegex(e2e_call, r"(?m)^      central-fallback: false$")
 
-    # A Central 429 installs the mirror init script and tries again at once; the next try succeeds.
-    @unittest.skipIf(sys.platform == "win32", "retry.sh runs on the Linux runners")
-    def test_a_central_429_moves_the_job_to_the_mirror(self):
+
+# tools/ci/retry.sh on Linux, with `sleep` stubbed first on PATH (it records each wait instead). release.yml's Modrinth
+# publish relies on its exit code.
+@unittest.skipIf(sys.platform == "win32", "retry.sh runs on the Linux runners")
+class RetryScriptTests(unittest.TestCase):
+    CENTRAL_429 = ("echo \"   > Could not GET 'https://repo.maven.apache.org/maven2/a/b/1/b-1.pom'.\"\n"
+                   "echo '      > Received status code 429 from server: Too Many Requests'\n")
+
+    def setUp(self):
+        import tempfile
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = Path(self._tmp.name)
+        (self.tmp / "bin").mkdir()
+        self.script("bin/sleep", "echo \"$1\" >> \"$STUB_DIR/waits\"\n")
+        self.home = self.tmp / "home"
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def script(self, name, body):
+        path = self.tmp / name
+        path.write_text("#!/usr/bin/env bash\n" + body, encoding="utf-8")
+        path.chmod(0o755)
+        return path
+
+    def retry(self, command, **env):
         import os
         import subprocess
-        import tempfile
-        import time
-        with tempfile.TemporaryDirectory() as tmp:
-            fake = Path(tmp) / "fake-gradle"
-            fake.write_text(
-                "#!/usr/bin/env bash\n"
-                "[ -e \"$GRADLE_USER_HOME/init.d/central-mirror.gradle\" ] && { echo resolved; exit 0; }\n"
-                "echo \"   > Could not GET 'https://repo.maven.apache.org/maven2/a/b/1/b-1.pom'.\"\n"
-                "echo '      > Received status code 429 from server: Too Many Requests'\n"
-                "exit 1\n", encoding="utf-8")
-            fake.chmod(0o755)
-            env = dict(os.environ, GRADLE_USER_HOME=str(Path(tmp) / "home"), MAVEN_CENTRAL_FALLBACK="1")
-            start = time.monotonic()
-            run = subprocess.run([str(ROOT / "tools" / "ci" / "retry.sh"), str(fake)], env=env, capture_output=True,
-                                 text=True, timeout=60)
-            self.assertEqual(0, run.returncode, run.stdout + run.stderr)
-            self.assertLess(time.monotonic() - start, 20, "no 30 s wait before the mirror try")
-            self.assertIn("resolved", run.stdout)
-            installed = (Path(tmp) / "home" / "init.d" / "central-mirror.gradle").read_text(encoding="utf-8")
-            self.assertIn("https://maven-central.storage-download.googleapis.com/maven2/", installed)
+        base = {k: v for k, v in os.environ.items() if k != "MAVEN_CENTRAL_FALLBACK"}
+        env = dict(base, PATH=f"{self.tmp / 'bin'}:{os.environ['PATH']}", STUB_DIR=str(self.tmp),
+                   GRADLE_USER_HOME=str(self.home), **env)
+        return subprocess.run([str(ROOT / "tools" / "ci" / "retry.sh"), str(command)], env=env, capture_output=True,
+                              text=True, timeout=60)
+
+    def tries(self):
+        return (self.tmp / "tries").read_text(encoding="utf-8").count("\n")
+
+    def waits(self):
+        file = self.tmp / "waits"
+        return file.read_text(encoding="utf-8").split() if file.exists() else []
+
+    def installed(self):
+        return (self.home / "init.d" / "central-mirror.gradle").exists()
+
+    # A Central 429 installs the mirror init script and tries again at once; the next try succeeds.
+    def test_a_central_429_moves_the_job_to_the_mirror(self):
+        fake = self.script("fake", "echo x >> \"$STUB_DIR/tries\"\n"
+                           "[ -e \"$GRADLE_USER_HOME/init.d/central-mirror.gradle\" ] && { echo resolved; exit 0; }\n"
+                           + self.CENTRAL_429 + "exit 1\n")
+        run = self.retry(fake, MAVEN_CENTRAL_FALLBACK="1")
+        self.assertEqual(0, run.returncode, run.stdout + run.stderr)
+        self.assertIn("resolved", run.stdout)
+        self.assertEqual((2, []), (self.tries(), self.waits()), "no wait before the mirror try")
+        installed = (self.home / "init.d" / "central-mirror.gradle").read_text(encoding="utf-8")
+        self.assertIn("https://maven-central.storage-download.googleapis.com/maven2/", installed)
+
+    # Three failed tries, 30 s and 90 s apart, end with the command's own exit code.
+    def test_three_failures_keep_the_exit_code(self):
+        fake = self.script("fake", "echo x >> \"$STUB_DIR/tries\"\necho out; echo err >&2; exit 7\n")
+        run = self.retry(fake, MAVEN_CENTRAL_FALLBACK="1")
+        self.assertEqual(7, run.returncode)
+        self.assertEqual((3, ["30", "90"]), (self.tries(), self.waits()))
+        self.assertFalse(self.installed(), "a non-429 failure installs nothing")
+
+    def test_without_the_variable_a_429_installs_nothing(self):
+        fake = self.script("fake", "echo x >> \"$STUB_DIR/tries\"\n" + self.CENTRAL_429 + "exit 1\n")
+        run = self.retry(fake)
+        self.assertEqual(1, run.returncode)
+        self.assertEqual((3, ["30", "90"]), (self.tries(), self.waits()))
+        self.assertFalse(self.installed())
+
+    # Central and the mirror both refusing: the script goes in once, then the usual wait and the last try.
+    def test_a_429_after_the_mirror_waits_as_usual(self):
+        fake = self.script("fake", "echo x >> \"$STUB_DIR/tries\"\n" + self.CENTRAL_429 + "exit 1\n")
+        run = self.retry(fake, MAVEN_CENTRAL_FALLBACK="1")
+        self.assertEqual(1, run.returncode)
+        self.assertEqual((3, ["90"]), (self.tries(), self.waits()))
+        self.assertEqual(1, run.stdout.count("this job now resolves Central through Google's mirror"))
 
 
 class UpdateRulesWorkflowTests(unittest.TestCase):

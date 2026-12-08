@@ -132,10 +132,13 @@ jobs:
         with:
           cache-read-only: true
 
-      # Downloads first, retried, so a Maven Central 429 (run 47005485335) doesn't reach the build and file an issue. The
-      # build runs even when this fails: a snapshot that breaks Gradle's configuration (Loom on 26.4-pre-3) fails both,
-      # and the build's failure files the issue; when only this step fails, the run is red and the issue is left alone.
+      # Downloads first, retried, with the Central-mirror fallback, so a Maven Central 429 (run 47005485335) is far less
+      # likely to reach the build and file an issue. The build still runs when only this step failed: a snapshot that
+      # breaks Gradle's configuration (Loom on 26.4-pre-3) fails both, and the build's failure files the issue. A download
+      # that fails here and again in the build files one too. An earlier step's failure (setup-java, setup-gradle) skips
+      # the build and leaves the issue alone.
       - name: Resolve dependencies (network)
+        id: prefetch
         if: steps.add.outputs.ready == 'true'
         env:
           MC: ${{ steps.resolve.outputs.mc }}
@@ -144,7 +147,7 @@ jobs:
       # build includes compiling the game tests (check depends on gametestClasses in build.gradle).
       - name: Build and unit-test the node
         id: build
-        if: ${{ !cancelled() && steps.add.outputs.ready == 'true' }}
+        if: ${{ !cancelled() && steps.add.outputs.ready == 'true' && (success() || steps.prefetch.outcome == 'failure') }}
         env:
           MC: ${{ steps.resolve.outputs.mc }}
         run: ./gradlew ":$MC:build" --stacktrace
@@ -202,7 +205,7 @@ jobs:
           echo "Failed: opened $url." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Close the tracking issue
-        if: steps.build.outcome == 'success'
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         env:
           GH_TOKEN: ${{ github.token }}
           MC: ${{ steps.resolve.outputs.mc }}

@@ -21,11 +21,12 @@ for wait in 30 90 0; do
 	fi
 	init="${GRADLE_USER_HOME:-$HOME/.gradle}/init.d"
 	if [ "${MAVEN_CENTRAL_FALLBACK:-}" = 1 ] && [ ! -e "$init/central-mirror.gradle" ] \
-		&& grep -A1 "Could not GET 'https://repo.maven.apache.org/" "$log" | grep -q 'status code 429'; then
-		mkdir -p "$init"
-		cp "$(dirname "$0")/central-mirror.gradle" "$init/"
-		echo "::warning::Maven Central answered 429; this job now resolves Central through Google's mirror (tools/ci/central-mirror.gradle)"
-		continue
+		&& grep -E -A1 "Could not (GET|HEAD) 'https://(repo\.maven\.apache\.org|repo1\.maven\.org)/" "$log" | grep -q 'status code 429'; then
+		if mkdir -p "$init" && cp "$(dirname "$0")/central-mirror.gradle" "$init/"; then
+			echo "::warning::Maven Central answered 429; this job now resolves Central through Google's mirror (tools/ci/central-mirror.gradle)"
+			continue
+		fi
+		echo "::warning::Maven Central answered 429, and installing tools/ci/central-mirror.gradle in $init failed"
 	fi
 	echo "::warning::'$*' failed (exit $status); retrying in $wait s"
 	sleep "$wait"
