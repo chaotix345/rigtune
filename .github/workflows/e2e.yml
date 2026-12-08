@@ -78,7 +78,7 @@ jobs:
           java-version: '25.0.3'
       - uses: gradle/actions/setup-gradle@v6
         with:
-          cache-disabled: true # TEMP proof: cold cache
+          cache-read-only: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/feat/v0.5.0' }}
       - name: Resolve dependencies (network)
         run: tools/ci/retry.sh ./gradlew --no-daemon prefetchDependencies
       - name: Build the jars
@@ -131,7 +131,7 @@ jobs:
           java-version: '25.0.3'
       - uses: gradle/actions/setup-gradle@v6
         with:
-          cache-disabled: true # TEMP proof: cold cache
+          cache-read-only: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/feat/v0.5.0' }}
       - name: The new jars (the calling run's, never rebuilt)
         uses: actions/download-artifact@v8
         with:
@@ -226,7 +226,7 @@ jobs:
           java-version: '25.0.3'
       - uses: gradle/actions/setup-gradle@v6
         with:
-          cache-disabled: true # TEMP proof: cold cache
+          cache-read-only: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/feat/v0.5.0' }}
       - name: The new jars (the calling run's, never rebuilt)
         uses: actions/download-artifact@v8
         with:
@@ -293,7 +293,7 @@ jobs:
           java-version: '25.0.3'
       - uses: gradle/actions/setup-gradle@v6
         with:
-          cache-disabled: true # TEMP proof: cold cache
+          cache-read-only: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/feat/v0.5.0' }}
       - name: The new jars (the calling run's, never rebuilt)
         uses: actions/download-artifact@v8
         with:
