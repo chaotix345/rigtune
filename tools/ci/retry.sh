@@ -12,8 +12,6 @@ if [ "$#" -eq 0 ]; then
 fi
 log=$(mktemp)
 trap 'rm -f "$log"' EXIT
-# TEMP proof: the mirror from the first try
-if [ "${MAVEN_CENTRAL_FALLBACK:-}" = 1 ]; then mkdir -p "${GRADLE_USER_HOME:-$HOME/.gradle}/init.d"; cp "$(dirname "$0")/central-mirror.gradle" "${GRADLE_USER_HOME:-$HOME/.gradle}/init.d/"; fi
 for wait in 30 90 0; do
 	"$@" 2>&1 | tee "$log"
 	status=${PIPESTATUS[0]}
