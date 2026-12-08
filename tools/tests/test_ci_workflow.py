@@ -341,6 +341,39 @@ class ArtifactRetentionTests(unittest.TestCase):
         self.assertEqual([("a", None), ("b", 7)], upload_artifact_steps(text))
 
 
+class CentralFallbackTests(unittest.TestCase):
+    # The workflows that resolve through tools/ci/retry.sh opt in; release.yml doesn't (HQ's call).
+    def test_the_build_e2e_and_canary_workflows_opt_in(self):
+        for name in ("build.yml", "e2e.yml", "snapshot-canary.yml"):
+            self.assertRegex((WORKFLOWS / name).read_text(encoding="utf-8"), r"(?m)^  MAVEN_CENTRAL_FALLBACK: 1$", name)
+
+    # A Central 429 installs the mirror init script and tries again at once; the next try succeeds.
+    @unittest.skipIf(sys.platform == "win32", "retry.sh runs on the Linux runners")
+    def test_a_central_429_moves_the_job_to_the_mirror(self):
+        import os
+        import subprocess
+        import tempfile
+        import time
+        with tempfile.TemporaryDirectory() as tmp:
+            fake = Path(tmp) / "fake-gradle"
+            fake.write_text(
+                "#!/usr/bin/env bash\n"
+                "[ -e \"$GRADLE_USER_HOME/init.d/central-mirror.gradle\" ] && { echo resolved; exit 0; }\n"
+                "echo \"   > Could not GET 'https://repo.maven.apache.org/maven2/a/b/1/b-1.pom'.\"\n"
+                "echo '      > Received status code 429 from server: Too Many Requests'\n"
+                "exit 1\n", encoding="utf-8")
+            fake.chmod(0o755)
+            env = dict(os.environ, GRADLE_USER_HOME=str(Path(tmp) / "home"), MAVEN_CENTRAL_FALLBACK="1")
+            start = time.monotonic()
+            run = subprocess.run([str(ROOT / "tools" / "ci" / "retry.sh"), str(fake)], env=env, capture_output=True,
+                                 text=True, timeout=60)
+            self.assertEqual(0, run.returncode, run.stdout + run.stderr)
+            self.assertLess(time.monotonic() - start, 20, "no 30 s wait before the mirror try")
+            self.assertIn("resolved", run.stdout)
+            installed = (Path(tmp) / "home" / "init.d" / "central-mirror.gradle").read_text(encoding="utf-8")
+            self.assertIn("https://maven-central.storage-download.googleapis.com/maven2/", installed)
+
+
 class UpdateRulesWorkflowTests(unittest.TestCase):
     # The repo doesn't let GitHub Actions create PRs: the job pushes the branch, dispatches build.yml on it, and when PR
     # creation isn't permitted it leaves a notice for HQ and succeeds; any other failure still fails.

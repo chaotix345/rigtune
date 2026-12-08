@@ -1,0 +1,22 @@
+// Points every Maven Central repository (Loom's, settings.gradle's plugin repositories) at Google's mirror of Maven
+// Central. tools/ci/retry.sh copies it into the Gradle user home's init.d when Central answers 429 (a block on the
+// runner's shared egress IP, not on RigTune), so every later Gradle call in that job, the --offline ones too, resolves
+// through the same repositories. https://maven-central.storage.googleapis.com/index.html
+def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+def toMirror = { RepositoryHandler repos ->
+	repos.configureEach { repo ->
+		if (repo instanceof MavenArtifactRepository && repo.url?.host in ['repo.maven.apache.org', 'repo1.maven.org']) {
+			repo.url = mirror
+		}
+	}
+}
+beforeSettings { settings ->
+	logger.lifecycle("tools/ci/central-mirror.gradle: Maven Central resolves through $mirror")
+	toMirror(settings.buildscript.repositories)
+	toMirror(settings.pluginManagement.repositories)
+	toMirror(settings.dependencyResolutionManagement.repositories)
+}
+beforeProject { project ->
+	toMirror(project.buildscript.repositories)
+	toMirror(project.repositories)
+}

@@ -30,6 +30,10 @@ on:
 permissions:
   contents: read
 
+# A Maven Central 429 moves the rest of the job to Google's mirror (tools/ci/retry.sh; tools/ci/central-mirror.gradle).
+env:
+  MAVEN_CENTRAL_FALLBACK: 1
+
 jobs:
   matrix:
     runs-on: ubuntu-24.04
