@@ -128,6 +128,8 @@ jobs:
     with:
       tier: ${{ github.event_name == 'push' && 'release' || inputs.e2e-tier }}
       jars-artifact: release-files
+      # A release resolves from Maven Central only, never Google's mirror (HQ, 8 Dec 2026).
+      central-fallback: false
 
   publish:
     needs: [build, e2e]

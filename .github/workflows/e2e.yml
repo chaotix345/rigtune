@@ -18,6 +18,10 @@ on:
         description: the calling run's artifact holding rigtune-<version>+mc<node>.jar for every node
         type: string
         required: true
+      central-fallback:
+        description: a Maven Central 429 moves the rest of the job to Google's mirror (release.yml passes false)
+        type: boolean
+        default: true
   # The release tier by hand, on jars this workflow builds (SPEC 3a: its own dispatch, never build.yml's; scheduled by the
   # coordinator outside CI streaks). Only once the file is on the default branch.
   workflow_dispatch:
@@ -26,9 +30,18 @@ on:
         type: choice
         options: [push, release]
         default: release
+      central-fallback:
+        description: a Maven Central 429 moves the rest of the job to Google's mirror
+        type: boolean
+        default: true
 
 permissions:
   contents: read
+
+# With central-fallback, a Maven Central 429 moves the rest of the job to Google's mirror (tools/ci/retry.sh;
+# tools/ci/central-mirror.gradle). release.yml's E2E gate stays on Central.
+env:
+  MAVEN_CENTRAL_FALLBACK: ${{ inputs.central-fallback && 1 || 0 }}
 
 jobs:
   matrix:

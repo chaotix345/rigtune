@@ -40,6 +40,8 @@ concurrency:
 env:
   ISSUE_TITLE: 'Snapshot canary: Minecraft snapshot build is failing'
   ISSUE_LABEL: snapshot-canary
+  # A Maven Central 429 moves the rest of the job to Google's mirror (tools/ci/retry.sh; tools/ci/central-mirror.gradle).
+  MAVEN_CENTRAL_FALLBACK: 1
 
 jobs:
   canary:
@@ -130,10 +132,22 @@ jobs:
         with:
           cache-read-only: true
 
+      # Downloads first, retried, with the Central-mirror fallback, so a Maven Central 429 (run 47005485335) is far less
+      # likely to reach the build and file an issue. The build still runs when only this step failed: a snapshot that
+      # breaks Gradle's configuration (Loom on 26.4-pre-3) fails both, and the build's failure files the issue. A download
+      # that fails here and again in the build files one too. An earlier step's failure (setup-java, setup-gradle) skips
+      # the build and leaves the issue alone.
+      - name: Resolve dependencies (network)
+        id: prefetch
+        if: steps.add.outputs.ready == 'true'
+        env:
+          MC: ${{ steps.resolve.outputs.mc }}
+        run: tools/ci/retry.sh ./gradlew --no-daemon ":$MC:prefetchDependencies"
+
       # build includes compiling the game tests (check depends on gametestClasses in build.gradle).
       - name: Build and unit-test the node
         id: build
-        if: steps.add.outputs.ready == 'true'
+        if: ${{ !cancelled() && steps.add.outputs.ready == 'true' && (success() || steps.prefetch.outcome == 'failure') }}
         env:
           MC: ${{ steps.resolve.outputs.mc }}
         run: ./gradlew ":$MC:build" --stacktrace
@@ -191,7 +205,7 @@ jobs:
           echo "Failed: opened $url." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Close the tracking issue
-        if: steps.build.outcome == 'success'
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         env:
           GH_TOKEN: ${{ github.token }}
           MC: ${{ steps.resolve.outputs.mc }}

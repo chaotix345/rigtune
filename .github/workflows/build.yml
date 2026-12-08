@@ -26,13 +26,15 @@ concurrency:
 # everything, retried (tools/ci/retry.sh); every later Gradle step runs --offline, and the tests run with no network but
 # loopback (tools/ci/offline.sh). The game tests' Modrinth is a local fake (build.gradle's ModrinthFixture), their rules a
 # local fixture (RulesFixtureServer). Runner images are pinned: ubuntu-latest moves to 26.04 (another Mesa and Xvfb) in
-# November 2026.
+# November 2026. When Maven Central answers 429, retry.sh moves the rest of that job to Google's mirror of Central
+# (MAVEN_CENTRAL_FALLBACK; tools/ci/central-mirror.gradle).
 env:
   # The game-test split (docs/v0.5/SPEC.md 1g): JVMs per leg, each running a contiguous slice of the classes
   # (tools/gametest_matrix.py). 1 = off. A dispatch's gametest_parts input overrides it for that run. ON since 2026-09-28
   # (PLAN-3's 12-minute rule): with C09 and C20 in, run 36378908079's 26.2 OpenGL leg ran 692 s of classes before
   # A11yGameTest and hit the 14-min timeout (docs/v0.5/verification/ci/README.md).
   GAMETEST_PARTS: 2
+  MAVEN_CENTRAL_FALLBACK: 1
 
 jobs:
   # Docs only (every changed file is under docs/ or is Markdown outside src/ and versions/): java, e2e and the game tests
