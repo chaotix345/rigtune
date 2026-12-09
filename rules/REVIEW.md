@@ -5,7 +5,7 @@ Target MC versions: 26.4, 26.3, 26.2. Newest: 26.4.
 ## Summary
 - New upstream mods to triage: 7
 - Rule mods with a status or removal concern: 0
-- Rule mods missing a Fabric build for 26.4: 17
+- Rule mods missing a Fabric build for 26.4: 16
 - Rules changed or omitted in rules-v1.json: 51
 
 ## (a) Upstream mods not yet tracked in knowledge.json
@@ -40,7 +40,6 @@ None found.
 | vulkanmod | VulkanMod |
 | fastquit | FastQuit |
 | debugify | Debugify |
-| particle-core | Particle Core |
 | distanthorizons | Distant Horizons |
 
 ## (d) Omitted from rules-v1.json

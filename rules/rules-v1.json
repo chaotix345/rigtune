@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "revision": 25,
-  "generatedAt": "2026-12-09T00:16:27Z",
+  "generatedAt": "2026-12-09T01:21:19Z",
   "gpuTiers": [
     {
       "pattern": "(?i)llvmpipe|softpipe|lavapipe|SwiftShader|Microsoft Basic Render|GDI Generic",
@@ -1647,6 +1647,7 @@
       "lambdynamiclights",
       "lithium",
       "moonrise-opt",
+      "particle-core",
       "scalablelux",
       "sodium"
     ],
