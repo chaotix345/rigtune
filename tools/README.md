@@ -25,16 +25,16 @@ It requires only the Python 3.11+ standard library (no `pip install` needed).
 
 1. Loads and validates `knowledge.json` before any request (see "Knowledge errors").
 2. Picks the target Minecraft versions: every Stonecutter node in `settings.gradle`
-   (`versions '26.2', '26.3'`) plus each node's hotfix releases on Modrinth
+   (`versions '26.3', '26.4'`) plus each node's hotfix releases on Modrinth
    (`release`-type game versions `<node>.<n>`, e.g. `26.3.1`), newest first. A newer
-   Minecraft version (say 26.4) becomes a target only once it's a node, and its hotfixes
+   Minecraft version (say 26.5) becomes a target only once it's a node, and its hotfixes
    never push out an older node. Every hotfix stays a target while its node does (a player
    can be on any of them), so the list grows by one per hotfix until the node is dropped.
    `RULES_ONLY_VERSIONS` in `update_rules.py` (`("26.2",)`) are targets too, with their
    hotfixes, whether or not they're still nodes: the rules keep an `availability` for a
    dropped version that installed older releases still run on.
    `settings.gradle` is always read from this repository (the parent of `tools/`), also
-   with `--out-dir`. `--mc-versions 26.2,26.3` overrides the whole list.
+   with `--out-dir`. `--mc-versions 26.2,26.3,26.4` overrides the whole list.
 3. For each target version, lists `Packwiz/{version}/mods/*.pw.toml` in
    `Fabulously-Optimized/fabulously-optimized` and
    `versions/fabric/{version}/mods/*.pw.toml` in `skywardmc/additive`, and reads each
@@ -140,7 +140,7 @@ The script stops (exit code 2, nothing written) and lists every problem when
 ```
 python tools/update_rules.py                      # normal run, writes the real files
 python tools/update_rules.py --dry-run             # compute + print a summary, write nothing
-python tools/update_rules.py --mc-versions 26.2,26.3
+python tools/update_rules.py --mc-versions 26.2,26.3,26.4
 python tools/update_rules.py --knowledge path/to/knowledge.json --out-dir path/to/scratch
 python tools/update_rules.py --offline-fixtures path/to/fixtures   # no network; see below
 python tools/update_rules.py --revision 17          # write revision 17 if anything changed (one release, one revision)

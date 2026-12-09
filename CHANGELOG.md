@@ -6,12 +6,25 @@ for each release becomes that release's Modrinth changelog (`build.gradle`'s
 
 ## [Unreleased]
 
+### Added
+- **Minecraft 26.4.** RigTune 0.6.0 comes as two jars, `+mc26.3` and `+mc26.4`. On 26.4 it reads the graphics card, CPU, memory and battery as on 26.3, through the newer OSHI that 26.4 ships. Fabric API for 26.4 needs Fabric Loader 0.20.0 or newer; on 26.3, RigTune still runs on Loader 0.19.5.
+
+### Removed
+- **Minecraft 26.2.** 0.6.0 has no 26.2 jar. On 26.2, keep RigTune 0.5.2: it stays on Modrinth and GitHub, and it keeps getting rules updates for 26.2.
+
 ### Changed
 - **RigTune does less on the game's main thread at launch.** It reads its history and last results on a thread of its own ("RigTune startup records") while the game loads, and waits for that thread only when the game has started. On the CI test machines, RigTune's CPU time on the render thread during start-up fell from a median of about 98 ms to 48-72 ms. If the last session's Apply is still finishing when you launch, RigTune still waits for it before mods like Sodium read their settings.
 - The rules copy inside the jar, used until RigTune can download the current rules, is revision 24 (0.5.2 shipped 22).
 - Rules updates you got without updating RigTune:
   - Revision 23: with Distant Horizons rendering on a fast PC, the render distance suggestion no longer gives a reason that argues for more chunks than it suggests. It now reads "Distant Horizons already draws the far terrain cheaply, so 12 vanilla chunks is a good balance on this hardware; going past 12 costs frame rate without adding much view distance." With 2 GB or less of memory for Minecraft, the 8-chunk suggestion gives that as its reason. The suggested values don't change.
   - Revision 24: the Fabulously Optimized mod list is refreshed.
+
+### Fixed
+- **The launch message counts a setting you changed by hand before quitting.** If a queued change ended where it started (A, then B, then back to A) and you picked another value in the mod's own screen before quitting, the helper put A back but "RigTune applied N change(s)" didn't count it. It does now. Discard pending also stops reading a queued value as different from the file's when only the letter case or the quotes differ.
+- **Try it no longer flashes "Other changes are waiting for a restart"** for a moment after RigTune recognises your launcher, in an instance where the only queued changes are mod files your launcher installs.
+- **Stutter Doctor: an AFK break no longer adds a hitch.** The first frames of vanilla's AFK frame-rate limit used to count as gameplay; RigTune now stops counting from the moment the limit starts.
+- **On Linux, two different AMD integrated GPUs are no longer the same card to RigTune.** Mesa names every AMD APU "AMD Radeon Graphics", so an instance moved between two of them didn't count as a GPU change in the benchmark trend or the Stutter Doctor's fix check. RigTune now keeps the chip name Mesa adds (for example renoir), and runs recorded by 0.5.x still compare as the same card.
+- With Distant Horizons installed, RigTune's once-a-second check of its rendering setting no longer creates garbage each time.
 
 ## [0.5.2] - 2026-11-07
 
