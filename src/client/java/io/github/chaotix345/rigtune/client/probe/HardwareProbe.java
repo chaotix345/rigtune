@@ -4,13 +4,8 @@ import com.mojang.blaze3d.platform.Monitor;
 import com.mojang.blaze3d.platform.VideoMode;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
-//? if >=26.3 {
-/*import com.mojang.renderpearl.api.device.DeviceInfo;
+import com.mojang.renderpearl.api.device.DeviceInfo;
 import com.mojang.renderpearl.api.device.GpuDevice;
-*///?} else {
-import com.mojang.blaze3d.systems.DeviceInfo;
-import com.mojang.blaze3d.systems.GpuDevice;
-//?}
 import io.github.chaotix345.rigtune.RigTune;
 import io.github.chaotix345.rigtune.core.hardware.PerfCounters;
 import io.github.chaotix345.rigtune.core.model.CpuInfo;
@@ -109,11 +104,8 @@ public final class HardwareProbe {
 	}
 
 	public static int refreshRate(Window window) {
-		//? if >=26.3 {
-		/*VideoMode mode = window.getActiveVideoMode();
+		VideoMode mode = window.getActiveVideoMode();
 		return mode != null ? Math.round(mode.getRefreshRate()) : -1;
-		*///?} else
-		return window.getRefreshRate();
 	}
 
 	public static FastPart probeFast(Minecraft minecraft) {

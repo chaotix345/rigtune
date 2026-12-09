@@ -79,10 +79,7 @@ public final class RigTuneClient implements ClientModInitializer {
 		RealController real = new RealController();
 		controller = real;
 		KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(RigTune.MOD_ID, "rigtune"));
-		//? if >=26.3 {
-		/*InputConstants.Type keyboard = InputConstants.Type.KEYBOARD;
-		*///?} else
-		InputConstants.Type keyboard = InputConstants.Type.KEYSYM;
+		InputConstants.Type keyboard = InputConstants.Type.KEYBOARD;
 		openKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.rigtune.open", keyboard, InputConstants.KEY_F8, category));
 
 		// preLaunch's reads (history reconcile, the helper's result, pending.json) finish first; any wait counts in clientStartedWallMs.

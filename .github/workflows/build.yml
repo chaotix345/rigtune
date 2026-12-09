@@ -141,10 +141,10 @@ jobs:
           2d8328d73cb4789142036325eed11d1cd4ce6678fff7ca539cab9c09781499a7  $old/rigtune-0.4.0+mc26.3.jar
           EOF
       # Stonecutter rewrites src/ when the active Minecraft version is switched. Commits must be in the state
-      # of the VCS version, 26.2 (settings.gradle vcsVersion, stonecutter.gradle active), with canonical comments.
-      - name: Check sources are in the committed 26.2 state
+      # of the VCS version, 26.3 (settings.gradle vcsVersion, stonecutter.gradle active), with canonical comments.
+      - name: Check sources are in the committed 26.3 state
         env:
-          VCS_MC: '26.2'
+          VCS_MC: '26.3'
         run: |
           set -eu
           grep -qF "vcsVersion = '$VCS_MC'" settings.gradle || { echo "settings.gradle: vcsVersion must be '$VCS_MC'"; exit 1; }

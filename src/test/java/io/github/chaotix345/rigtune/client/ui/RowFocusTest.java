@@ -69,10 +69,7 @@ class RowFocusTest {
 
 	private static String narration(RowFocus focus) {
 		ScreenNarrationCollector collector = new ScreenNarrationCollector();
-		//? if >=26.3 {
-		/*collector.update(focus::updateNarration, net.minecraft.client.gui.narration.NarrationTrigger.KEYBOARD);
-		*///?} else
-		collector.update(focus::updateNarration);
+		collector.update(focus::updateNarration, net.minecraft.client.gui.narration.NarrationTrigger.KEYBOARD);
 		return collector.collectNarrationText(false);
 	}
 

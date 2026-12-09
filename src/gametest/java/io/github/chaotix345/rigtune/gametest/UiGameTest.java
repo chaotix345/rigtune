@@ -489,10 +489,7 @@ public class UiGameTest implements FabricClientGameTest {
 			ContainerObjectSelectionList<?> list = screen.focusRecommendation("set-vanilla.renderDistance");
 			check(list != null, "the render distance row is there");
 			ScreenNarrationCollector collector = new ScreenNarrationCollector();
-			//? if >=26.3 {
-			/*collector.update(list::updateWidgetNarration, net.minecraft.client.gui.narration.NarrationTrigger.KEYBOARD);
-			*///?} else
-			collector.update(list::updateWidgetNarration);
+			collector.update(list::updateWidgetNarration, net.minecraft.client.gui.narration.NarrationTrigger.KEYBOARD);
 			return collector.collectNarrationText(false);
 		});
 		RigTune.LOGGER.info("UiGameTest: the focused row narrates: {}", narration);

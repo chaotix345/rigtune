@@ -182,7 +182,8 @@ class GametestMatrixTests(unittest.TestCase):
         repo = Path(__file__).resolve().parent.parent.parent
         on_disk = sorted(p.name for p in (repo / "versions").iterdir() if p.is_dir() and not p.name.startswith("."))
         self.assertEqual(sorted(gm.nodes(repo)), on_disk)
-        self.assertIn({"mc": "26.2", "backend": "OpenGL"}, gm.legs(repo))
+        self.assertIn({"mc": "26.4", "backend": "OpenGL"}, gm.legs(repo))
+        self.assertIn({"mc": "26.4", "backend": "Vulkan"}, gm.legs(repo))
 
 
 if __name__ == "__main__":

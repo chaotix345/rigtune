@@ -562,10 +562,7 @@ public class FirstApplyGameTest implements FabricClientGameTest {
 			return "";
 		}
 		ScreenNarrationCollector collector = new ScreenNarrationCollector();
-		//? if >=26.3 {
-		/*collector.update(widget::updateNarration, net.minecraft.client.gui.narration.NarrationTrigger.KEYBOARD);
-		*///?} else
-		collector.update(widget::updateNarration);
+		collector.update(widget::updateNarration, net.minecraft.client.gui.narration.NarrationTrigger.KEYBOARD);
 		return collector.collectNarrationText(false);
 	}
 

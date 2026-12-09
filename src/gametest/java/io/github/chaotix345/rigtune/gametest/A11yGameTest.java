@@ -358,10 +358,7 @@ public class A11yGameTest implements FabricClientGameTest {
 			return "";
 		}
 		ScreenNarrationCollector collector = new ScreenNarrationCollector();
-		//? if >=26.3 {
-		/*collector.update(widget::updateNarration, net.minecraft.client.gui.narration.NarrationTrigger.KEYBOARD);
-		*///?} else
-		collector.update(widget::updateNarration);
+		collector.update(widget::updateNarration, net.minecraft.client.gui.narration.NarrationTrigger.KEYBOARD);
 		return collector.collectNarrationText(false);
 	}
 
@@ -494,10 +491,7 @@ public class A11yGameTest implements FabricClientGameTest {
 	private static String narration(Minecraft mc) {
 		ContainerObjectSelectionList<?> list = list(mc);
 		ScreenNarrationCollector collector = new ScreenNarrationCollector();
-		//? if >=26.3 {
-		/*collector.update(list::updateWidgetNarration, net.minecraft.client.gui.narration.NarrationTrigger.KEYBOARD);
-		*///?} else
-		collector.update(list::updateWidgetNarration);
+		collector.update(list::updateWidgetNarration, net.minecraft.client.gui.narration.NarrationTrigger.KEYBOARD);
 		return collector.collectNarrationText(false);
 	}
 

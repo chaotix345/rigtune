@@ -3,11 +3,9 @@ package io.github.chaotix345.rigtune.client.ui;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import org.jspecify.annotations.Nullable;
 
@@ -33,21 +31,6 @@ public abstract class RowList<E extends ContainerObjectSelectionList.Entry<E>> e
 	//?}
 		RowFocus.outline(graphics, entry);
 	}
-
-	//? if <26.3 {
-	// 26.2 narrates the row under the cursor before the focused one, so a keyboard user whose cursor rests on the list
-	// would hear that row instead of the one Tab moved to (26.3 narrates the focused row for keyboard navigation).
-	@Override
-	public void updateWidgetNarration(NarrationElementOutput output) {
-		E focused = getFocused();
-		if (focused != null && focused.getFocused() instanceof AbstractWidget child && child.isFocused()) {
-			child.updateNarration(output.nest());
-			narrateListElementPosition(output, focused);
-			return;
-		}
-		super.updateWidgetNarration(output);
-	}
-	//?}
 
 	// The row whose child has the keyboard focus, or -1.
 	public int focusedRow() {

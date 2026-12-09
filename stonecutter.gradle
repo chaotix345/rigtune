@@ -3,7 +3,7 @@ plugins {
 	id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
 }
 
-stonecutter.active '26.2'
+stonecutter.active '26.3'
 
 // Game clients must not start in parallel when a run task is invoked for every version at once.
 stonecutter.tasks {
