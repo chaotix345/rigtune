@@ -63,7 +63,7 @@ RigTune is public and uses only standard `ubuntu-24.04` runners, which are free 
 
 ## Releasing
 
-Releases are tag-driven and **public**: pushing a `v*` tag runs `release.yml` (build once, E2E release tier on the staged jars, GitHub release, Modrinth publish to project `oBN6pcGa`, verify). Only admins may push `v*` tags (ruleset "release tags"), and every thread uses Charlie's admin `gh`, so the release guard hook (`.claude/hooks/guard_release.py`, below) blocks tag pushes, `gh release` writes, release.yml dispatches and release re-runs outside HQ. **Patch releases (0.5.x) are pre-approved** once the dry run passes, with a heads-up to Charlie before the tag; **other minor and major releases need his OK in chat**. Exception: 0.6.0 is pre-approved (16 Nov, trip included) once its conditions hold, with a heads-up before the tag (STATUS.md "Approved by Charlie").
+Releases are tag-driven and **public**: pushing a `v*` tag runs `release.yml` (build once, E2E release tier on the staged jars, GitHub release, Modrinth publish to project `oBN6pcGa`, verify). Only admins may push `v*` tags (ruleset "release tags"), and every thread uses Charlie's admin `gh`, so the release guard hook (`.claude/hooks/guard_release.py`, below) blocks tag pushes, `gh release` writes, release.yml dispatches and release re-runs outside HQ. **Since 9 Dec 2026 every release is pre-approved** under Charlie's standing approval (STATUS.md "Approved by Charlie"): HQ tags once the full review (Fable and Codex for risky parts), gate, green main and a passing dry run hold, and tells Charlie afterwards in a line. Before that, patch releases were pre-approved and minor or major ones needed his OK in chat.
 
 1. Release PR (worker or HQ): `mod_version=<x.y.z>` in `gradle.properties`, `CHANGELOG.md`, the Modrinth body in `docs/modrinth/` if it changes. Gate, merge, and wait for main's build to be green on the merge commit.
 2. Dry run (publishes nothing): `gh workflow run release.yml --ref main` (HQ only; the guard allows it here). It must pass build, E2E release tier, the Modrinth preflight and the printed upload.
@@ -76,6 +76,10 @@ Releases are tag-driven and **public**: pushing a `v*` tag runs `release.yml` (b
 `.claude/settings.json` runs `.claude/hooks/guard_release.py` before every Bash and PowerShell call in any session in this repo. It blocks, outside HQ: `git push` of tags (`--tags`, `--follow-tags`, `--mirror`, `v*` or `refs/tags/*` refspecs), `gh release create|edit|delete|upload|delete-asset`, `gh workflow run release.yml`, `gh api` writes to releases, tags and release dispatches, and `gh run rerun` of a release run. "HQ" means the session's checkout has the `rigtune-hq` marker in its git dir. It fails closed. Tests: `tools/tests/test_guard_release.py` (in the gate). The same settings file turns off Claude's commit and PR attribution (`"attribution": {"commit": "", "pr": ""}`).
 
 On handover, the new HQ creates its marker (`echo "RigTune HQ <thread id> <date>" > "$(git rev-parse --absolute-git-dir)/rigtune-hq"`) and deletes the old HQ worktree's marker.
+
+## HQ thread not pinned (overrides the skill: "Layout" and "Replacing HQ")
+
+Charlie, 9 Dec 2026: the RigTune HQ thread is not pinned. Don't pin it, and on handover don't pin the new HQ or unpin the old one (only settle the old one). Everything else in the skill's handover stays.
 
 ## Coordinating thread (Charlie, 17 Nov)
 

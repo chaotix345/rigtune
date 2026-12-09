@@ -4,7 +4,7 @@ A client-side Fabric mod for Minecraft Java 26.3 and 26.4 that reads the PC's ha
 
 ## HQ and workers
 
-- **RigTune HQ** is one pinned T3 thread that runs the project for Charlie (the hq skill, `C:\Users\Admin\.claude\skills\hq\`, plus `docs/hq.md`). Charlie approves, pays and does what Claude can't.
+- **RigTune HQ** is one T3 thread (not pinned, Charlie's call 9 Dec 2026) that runs the project for Charlie (the hq skill, `C:\Users\Admin\.claude\skills\hq\`, plus `docs/hq.md`). Charlie approves, pays and does what Claude can't.
 - **Workers** (every other thread) do one task on their own branch, open a PR and stop. Workers never merge, release, push tags, run `gh release`, dispatch or re-run release.yml, or edit `docs/STATUS.md`. If Charlie is driving a worker directly he may tell it to merge a PR; nothing else on this list changes.
 - **`docs/STATUS.md` is the current state** and wins over older docs. `docs/PROGRESS.md` is the v0.1-v0.5.1 coordinator log, kept as history.
 - **Outward actions need Charlie's OK each time**: a release or tag (a `v*` tag push publishes to GitHub and Modrinth), Modrinth edits, comments or replies on issues and PRs, contacting anyone, sign-ups and any spend. STATUS.md "Approved by Charlie" lists standing approvals.
