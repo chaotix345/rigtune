@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "revision": 24,
-  "generatedAt": "2026-11-16T10:36:16Z",
+  "revision": 25,
+  "generatedAt": "2026-12-09T00:16:27Z",
   "gpuTiers": [
     {
       "pattern": "(?i)llvmpipe|softpipe|lavapipe|SwiftShader|Microsoft Basic Render|GDI Generic",
@@ -833,7 +833,7 @@
       "category": "rendering",
       "impact": "high",
       "stability": "beta",
-      "reason": "Replaces Minecraft's renderer with its own Vulkan renderer. It can't run alongside Sodium or Iris and has no Minecraft 26.2 release, so RigTune doesn't suggest adding it.",
+      "reason": "Replaces Minecraft's renderer with its own Vulkan renderer. It can't run alongside Sodium or Iris and has no release for Minecraft 26.2 or newer, so RigTune doesn't suggest adding it.",
       "recommendWhen": {
         "always": false
       },
@@ -1637,6 +1637,19 @@
     }
   ],
   "availability": {
+    "26.4": [
+      "badoptimizations",
+      "better-block-entities",
+      "c2me-fabric",
+      "dynamic-fps",
+      "entityculling",
+      "immediatelyfast",
+      "lambdynamiclights",
+      "lithium",
+      "moonrise-opt",
+      "scalablelux",
+      "sodium"
+    ],
     "26.3": [
       "asynclogger",
       "badoptimizations",
