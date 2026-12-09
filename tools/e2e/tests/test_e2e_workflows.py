@@ -207,6 +207,9 @@ class ReleaseWorkflowTest(unittest.TestCase):
         self.assertIn('dry=(--dry-run)', modrinth)
         verify = next(s for s in steps(publish) if "release_verify.py" in s)
         self.assertIn("VERIFY_TAG: ${{ github.event_name == 'push' && needs.build.outputs.tag || inputs.verify-tag }}", verify)
+        # Only a dry run (checking an older release) skips nodes that release has no jar for; a tag push checks them all.
+        self.assertIn("VERIFY_ARGS: ${{ github.event_name != 'push' && '--released-nodes-only' || '' }}", verify)
+        self.assertIn('--tag "$VERIFY_TAG" $VERIFY_ARGS', verify)
 
     def test_modrinth_gets_the_staged_files_through_the_stdlib_tool_retried(self):
         # review-11 CI-2: no Gradle in publish (a cold runner resolving plugins and Minecraft files online, after the GitHub

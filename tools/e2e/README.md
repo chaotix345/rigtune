@@ -57,7 +57,9 @@ Two more modes (Phase 5):
   - The evidence is uploaded as `e2e-<id>-<mc>`. A scenario is never retried.
   - build.yml runs the push tier on every push (`rigtune-jars`), and the release tier on the release PR (into main from `feat/v*`).
   - release.yml calls it on the staged release files (build → e2e → publish).
-  - `tools/e2e/release_verify.py` then checks Modrinth's metadata and CDN bytes against the GitHub assets.
+  - `tools/e2e/release_verify.py` then checks Modrinth's metadata and CDN bytes against the GitHub assets. A dry run checks
+    an older release (`verify-tag`, default v0.5.2) with `--released-nodes-only`, so nodes that release has no jar for
+    (26.4 before 0.6.0) are skipped; a tag push checks every node of its own release.
 - **Fixtures.** `written.py` composes `v040-written` and then `v050-written` (a 0.5 instance holds both).
   - A file several sets provide is deep-merged (objects key by key, lists without exact duplicates, the later set's
     scalar). A different `formatVersion` is refused.

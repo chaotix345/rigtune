@@ -25,7 +25,7 @@ on:
       verify-tag:
         description: an existing release the dry run's verify step checks (read-only)
         type: string
-        default: v0.4.0
+        default: v0.5.2
 
 permissions:
   contents: read
@@ -268,11 +268,14 @@ jobs:
       # M11 and SPEC 3c: for each node, the GitHub asset's sha1 is found in the project's authenticated version list
       # (the public lookup hides versions of a project in moderation), that file's sha512 must equal the asset's, the
       # bytes its CDN url serves must hash to the same, and the version's number, game versions, loaders and type are
-      # checked (tools/e2e/release_verify.py). A dry run checks `verify-tag`, an existing release, reading only.
+      # checked (tools/e2e/release_verify.py). A dry run checks `verify-tag`, an existing release, reading only, and only
+      # on the nodes that release has a jar for (--released-nodes-only: no release has a 26.4 jar before 0.6.0); a tag push
+      # checks every node of its own release.
       - name: Verify Modrinth files match the GitHub release
         if: ${{ !cancelled() && steps.release.outcome == 'success' && env.MODRINTH_TOKEN_SET == 'true' }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
           VERIFY_TAG: ${{ github.event_name == 'push' && needs.build.outputs.tag || inputs.verify-tag }}
-        run: python3 tools/e2e/release_verify.py --tag "$VERIFY_TAG"
+          VERIFY_ARGS: ${{ github.event_name != 'push' && '--released-nodes-only' || '' }}
+        run: python3 tools/e2e/release_verify.py --tag "$VERIFY_TAG" $VERIFY_ARGS
