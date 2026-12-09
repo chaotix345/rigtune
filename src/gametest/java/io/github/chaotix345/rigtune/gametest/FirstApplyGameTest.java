@@ -482,7 +482,7 @@ public class FirstApplyGameTest implements FabricClientGameTest {
 			String at = name + "-" + size[0] + "x" + size[1] + "-scale" + size[2];
 			context.runOnClient(mc -> {
 				Screen screen = mc.gui.screen();
-				//? if >=26.4-alpha {
+				//? if >=26.4 {
 				/*List<AbstractWidget> widgets = Screens.getWidgets(screen).stream().filter(w -> w.isVisible()).toList();
 				*///?} else
 				List<AbstractWidget> widgets = Screens.getWidgets(screen).stream().filter(w -> w.visible).toList();
@@ -562,10 +562,7 @@ public class FirstApplyGameTest implements FabricClientGameTest {
 			return "";
 		}
 		ScreenNarrationCollector collector = new ScreenNarrationCollector();
-		//? if >=26.3 {
-		/*collector.update(widget::updateNarration, net.minecraft.client.gui.narration.NarrationTrigger.KEYBOARD);
-		*///?} else
-		collector.update(widget::updateNarration);
+		collector.update(widget::updateNarration, net.minecraft.client.gui.narration.NarrationTrigger.KEYBOARD);
 		return collector.collectNarrationText(false);
 	}
 

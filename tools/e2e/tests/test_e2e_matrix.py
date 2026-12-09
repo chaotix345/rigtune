@@ -39,32 +39,39 @@ class MatrixTest(unittest.TestCase):
         self.assertEqual(set(), e2e_matrix.RETIRED & set(e2e_matrix.gametest_matrix.nodes(REPO)))
 
     def test_a_row_on_a_retired_node_is_an_error_not_a_dropped_row(self):
-        # Every table that pins a row to a node: the brand leg and 0.1.0's seeds (DEFAULT_NODE), the stale seeds, the
+        # Every table that pins a row to a node: the brand leg, 0.1.0's seeds (DEFAULT_NODE), the stale seeds, the
         # handover. A retired node's rows would otherwise just vanish, as nodes() no longer lists it.
         root = repo_with("26.3")
         for tier in e2e_matrix.TIERS:
-            with mock.patch.object(e2e_matrix, "RETIRED", frozenset({"26.2"})):
+            with mock.patch.object(e2e_matrix, "BRAND_NODE", "26.2"):
                 with self.assertRaisesRegex(ValueError, r"brand-theseus.*26\.2"):
                     e2e_matrix.rows(root, tier)
-        tables = {"DEFAULT_NODE": "26.3", "SEEDS": {}}
         for table, value, row in (("STALE_SEEDS", {"s": "26.2"}, "seeded-s"), ("SEEDS", {"s": "0.4.0+mc26.2"}, "seeded-s"),
+                                  ("SEEDS", {"s": "0.1.0"}, "seeded-s"),
                                   ("HANDOVER_FROM", "0.4.0+mc26.2", "handover-from-0.4.0-dh")):
-            patched = dict(tables, STALE_SEEDS={}, HANDOVER_FROM="0.4.0+mc26.3")
-            patched[table] = value
-            with mock.patch.multiple(e2e_matrix, RETIRED=frozenset({"26.2"}), **patched):
+            with mock.patch.object(e2e_matrix, table, value):
                 with self.assertRaisesRegex(ValueError, re.escape(row) + r".*26\.2"):
                     e2e_matrix.rows(root, "release")
 
+    def test_26_2_is_retired(self):
+        # 0.6.0 dropped the 26.2 node (docs/v0.6/checklist.md section 2): its rows are gone, the brand leg and the stale
+        # seeds moved to 26.3, and upgrade-from-0.1.0 and seeded-v010-dh were dropped with it.
+        self.assertIn("26.2", e2e_matrix.RETIRED)
+        self.assertEqual("26.2", e2e_matrix.node_of("0.1.0"))
+        self.assertEqual({}, e2e_matrix.SEEDS)
+        self.assertEqual({"26.3"}, set(e2e_matrix.STALE_SEEDS.values()))
+        self.assertEqual("26.3", e2e_matrix.BRAND_NODE)
+
     def test_a_retired_node_s_released_jars_are_skipped(self):
         # RELEASED keeps a retired node's jars (self_update_e2e.py); their upgrade and downgrade rows are per node.
-        with mock.patch.multiple(e2e_matrix, RETIRED=frozenset({"26.2"}), DEFAULT_NODE="26.3", SEEDS={}, STALE_SEEDS={}):
-            rows = e2e_matrix.rows(repo_with("26.3"), "release")
+        rows = e2e_matrix.rows(repo_with("26.3"), "release")
         self.assertEqual({"26.3"}, {r["mc"] for r in rows})
+        self.assertNotIn("0.1.0", {r["old"] for r in rows})
 
     def test_the_push_tier_is_the_newest_release_to_new_on_each_node(self):
+        # 26.4 has no released RigTune yet, so it has no push row.
         rows = e2e_matrix.rows(REPO, "push")
-        self.assertEqual([("upgrade-from-0.4.0", "26.2", "0.4.0+mc26.2"), ("upgrade-from-0.4.0", "26.3", "0.4.0+mc26.3")],
-                         [(r["id"], r["mc"], r["old"]) for r in rows])
+        self.assertEqual([("upgrade-from-0.4.0", "26.3", "0.4.0+mc26.3")], [(r["id"], r["mc"], r["old"]) for r in rows])
 
     def test_the_release_tier_contains_the_push_tier(self):
         release = e2e_matrix.rows(REPO, "release")
@@ -73,13 +80,13 @@ class MatrixTest(unittest.TestCase):
 
     def test_the_release_scenarios_per_node(self):
         rows = e2e_matrix.rows(REPO, "release")
-        by_node = {mc: sorted(r["id"] for r in rows if r["mc"] == mc) for mc in ("26.2", "26.3")}
-        self.assertEqual(sorted(["upgrade-from-0.4.0", "upgrade-from-0.3.0", "upgrade-from-0.2.0", "upgrade-from-0.1.0",
-                                 "seeded-v010-dh", "seeded-v010-dh-app-reinstalled", "seeded-v010-dh-app-reinstalled-disabled",
-                                 "undo-profiles", "undo-settings", "helper-kill", "brand-theseus", "downgrade-to-0.4.0", "downgrade-to-0.3.0"]),
-                         by_node["26.2"])
-        self.assertEqual(sorted(["upgrade-from-0.4.0", "upgrade-from-0.3.0", "upgrade-from-0.2.0", "handover-from-0.4.0-dh", "undo-profiles",
-                                 "undo-settings", "helper-kill", "downgrade-to-0.4.0", "downgrade-to-0.3.0"]), by_node["26.3"])
+        by_node = {mc: sorted(r["id"] for r in rows if r["mc"] == mc) for mc in ("26.3", "26.4")}
+        self.assertEqual({"26.3", "26.4"}, {r["mc"] for r in rows})
+        self.assertEqual(sorted(["upgrade-from-0.4.0", "upgrade-from-0.3.0", "upgrade-from-0.2.0", "handover-from-0.4.0-dh",
+                                 "seeded-v010-dh-app-reinstalled", "seeded-v010-dh-app-reinstalled-disabled", "brand-theseus",
+                                 "undo-profiles", "undo-settings", "helper-kill", "downgrade-to-0.4.0", "downgrade-to-0.3.0"]),
+                         by_node["26.3"])
+        self.assertEqual(sorted(["undo-profiles", "undo-settings", "helper-kill"]), by_node["26.4"])
 
     def test_old_jars_tags_and_digests_come_from_released(self):
         for row in e2e_matrix.rows(REPO, "release"):
@@ -90,15 +97,16 @@ class MatrixTest(unittest.TestCase):
             self.assertEqual("v" + row["old"].split("+")[0], row["tag"], row)
 
     def test_0_1_0_is_the_26_2_node_s_and_gets_the_legacy_checks(self):
-        rows = [r for r in e2e_matrix.rows(REPO, "release") if r["id"] == "upgrade-from-0.1.0"]
+        with mock.patch.object(e2e_matrix, "RETIRED", frozenset()):
+            rows = [r for r in e2e_matrix.rows(repo_with("26.2"), "release") if r["id"] == "upgrade-from-0.1.0"]
         self.assertEqual(["26.2"], [r["mc"] for r in rows])
         self.assertEqual(["--legacy-disable", "--expect-history", "auto"], shlex.split(rows[0]["args"]))
 
     def test_nodes_follow_the_versions_folder(self):
-        rows = e2e_matrix.rows(repo_with("26.2", "26.3", "26.9"), "release")
+        rows = e2e_matrix.rows(repo_with("26.3", "26.4", "26.9"), "release")
         self.assertEqual(["helper-kill", "undo-profiles", "undo-settings"], sorted(r["id"] for r in rows if r["mc"] == "26.9"))
-        self.assertEqual([], [r for r in e2e_matrix.rows(repo_with("26.2", "26.3", "26.9"), "push") if r["mc"] == "26.9"])
-        self.assertEqual({"26.2"}, {r["mc"] for r in e2e_matrix.rows(repo_with("26.2"), "release")})
+        self.assertEqual([], [r for r in e2e_matrix.rows(repo_with("26.3", "26.4", "26.9"), "push") if r["mc"] == "26.9"])
+        self.assertEqual({"26.3"}, {r["mc"] for r in e2e_matrix.rows(repo_with("26.3"), "release")})
 
     def test_a_node_without_sodium_gets_the_undo_scenario_without_the_profile_part(self):
         # review-11 CI-4: add_mc_version.py leaves sodium_version out when Sodium has no build yet; the profile part needs
@@ -138,7 +146,7 @@ class MatrixTest(unittest.TestCase):
         with contextlib.redirect_stdout(out):
             e2e_matrix.main(["--nodes", "--root", str(REPO)])
         self.assertEqual(e2e_matrix.gametest_matrix.nodes(REPO), json.loads(out.getvalue()))
-        self.assertIn("26.2", json.loads(out.getvalue()))
+        self.assertEqual(["26.3", "26.4"], json.loads(out.getvalue()))
         with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
             e2e_matrix.main(["--nodes", "--tier", "push"])
 

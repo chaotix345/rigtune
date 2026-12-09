@@ -5,7 +5,7 @@ PendingActions, ClientSettings, StutterStore/StutterSummary, AwarenessStore, Pro
 RestoreMarker and RulesLoader (tools/e2e/compat/Compat040.java, compiled at launch against that jar, Gson 2.14.0,
 fabric-loader and slf4j from the Gradle cache; never against this repository's sources).
 
-    python tools/e2e/compat040.py --old-jar <rigtune-0.4.0+mc26.2.jar> [--written <root>]... [--out <report.json>]
+    python tools/e2e/compat040.py --old-jar <rigtune-0.4.0+mc26.3.jar> [--written <root>]... [--out <report.json>]
 
 Exit 0: every check passed; 1: a check failed or is missing."""
 
@@ -27,7 +27,7 @@ import self_update_e2e  # noqa: E402
 import written  # noqa: E402
 
 PROGRAM = HERE / "compat" / "Compat040.java"
-OLD_VERSION = "0.4.0+mc26.2"
+OLD_VERSION = "0.4.0+mc26.3"
 EXPECTED = (
     "Journal: history.json state OK with the same entries",
     "HistoryModel: every entry listed, none of an unknown kind",
@@ -52,7 +52,7 @@ def missing(lines):
 
 
 def check_old_jar(old):
-    """The released 0.4.0 jar for 26.2 (RELEASED), or SystemExit: Compat040.java is written against its classes."""
+    """The released 0.4.0 jar for 26.3 (RELEASED), or SystemExit: Compat040.java is written against its classes."""
     old = Path(old).resolve()
     version = self_update_e2e.e2e_env.mod_json(old)["version"]
     problem = self_update_e2e.released_problem(version, e2e_checks.digest(old, "sha256"))
@@ -89,7 +89,7 @@ def folders(work):
 
 def parse_args(argv):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--old-jar", required=True, help="the released rigtune-0.4.0+mc26.2.jar")
+    parser.add_argument("--old-jar", required=True, help="the released rigtune-0.4.0+mc26.3.jar")
     parser.add_argument("--written", action="append",
                         help="a fixture root (repeatable; default: v040-written, plus v050-written when it exists)")
     parser.add_argument("--rules", default=str(REPO / "src" / "main" / "resources" / "rigtune" / "rules-v2.json"))

@@ -408,7 +408,7 @@ public class BenchmarkResultScreen extends Screen {
 			Component full = Texts.component(line.text());
 			boolean first = true;
 			for (FormattedText row : font.getSplitter().splitLines(full, width - 16, Style.EMPTY)) {
-				//? if >=26.4-alpha {
+				//? if >=26.4 {
 				/*out.add(new Line(Component.literal(row.getString(FormattedText.DEFAULT_MAX_ITERATION)), BenchmarkTrendLines.color(line.tone()), first ? full : null, !first));
 				*///?} else
 				out.add(new Line(Component.literal(row.getString()), BenchmarkTrendLines.color(line.tone()), first ? full : null, !first));

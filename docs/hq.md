@@ -20,13 +20,13 @@ export JAVA_HOME="C:/Dev/Tools/jdk/jdk-25.0.4.1+1"
 python -m unittest discover -s tools/tests
 ```
 
-- `./gradlew build` builds every MC version (`:26.2`, `:26.3`), runs the unit tests and compiles the game tests (about 4 minutes).
+- `./gradlew build` builds every MC version (`:26.3`, `:26.4`), runs the unit tests and compiles the game tests (about 4 minutes).
 - **Every local gate runs through the shared gate queue** (hq skill "The gate queue"), as a background Bash command (`run_in_background`, `timeout` 7200000), then `t3_background_wait` on it. This applies to HQ (ops PRs and merges), workers and the scheduled jobs; RigTune's Gradle builds are what filled the paging file on 6 Nov. The queue runs the command in Git Bash in the current directory and exits with the gate's code; exit 75 means it gave up waiting for a slot or RAM, so run it again. The full command:
   ```
   node C:/Users/Admin/.claude/skills/hq/gate-queue.mjs 'export JAVA_HOME=C:/Dev/Tools/jdk/jdk-25.0.4.1+1 && ./gradlew build && python -m unittest discover -s tools/tests'
   ```
   `./gradlew test` after regenerating rules and client game tests go through the queue the same way. Only a single test class (such as the `FrameHookBudgetTest` rerun below) may run outside it. GitHub CI is unchanged.
-- Known local flake: `FrameHookBudgetTest` fails when this PC is low on memory; rerun it alone (`./gradlew :26.2:test --tests '*FrameHookBudgetTest'`) and note it.
+- Known local flake: `FrameHookBudgetTest` fails when this PC is low on memory; rerun it alone (`./gradlew :26.3:test --tests '*FrameHookBudgetTest'`) and note it.
 - Client game tests (`./gradlew :<mc>:runClientGameTest`) only when a change needs them, one version at a time, through the queue and under the machine-wide lock `C:/Dev/Worktrees/.gametest-lock` (mkdir it with an `owner.txt`; release with `rm -f .../owner.txt; rmdir .../.gametest-lock`). One Minecraft client on this PC at a time.
 - After regenerating rules, always rerun `./gradlew test` (scenario tests read the bundled rules).
 
@@ -68,7 +68,7 @@ Releases are tag-driven and **public**: pushing a `v*` tag runs `release.yml` (b
 1. Release PR (worker or HQ): `mod_version=<x.y.z>` in `gradle.properties`, `CHANGELOG.md`, the Modrinth body in `docs/modrinth/` if it changes. Gate, merge, and wait for main's build to be green on the merge commit.
 2. Dry run (publishes nothing): `gh workflow run release.yml --ref main` (HQ only; the guard allows it here). It must pass build, E2E release tier, the Modrinth preflight and the printed upload.
 3. With Charlie's OK: in the HQ worktree at `origin/main`, `git tag v<x.y.z> <merge sha> && git push origin v<x.y.z>`. Watch `gh run watch` on the release run. An E2E flake (e.g. #33) may be re-run with `gh run rerun <id> --failed`; a real failure stops the release and goes to Charlie.
-4. Verify: `gh release view v<x.y.z>` has the main and sources jar for each MC version; the Modrinth versions `<x.y.z>+mc26.2` and `+mc26.3` exist and hold the same sha512 (release.yml's verify step does this; once the project is public, also `curl https://api.modrinth.com/v2/project/oBN6pcGa/version`). Record the run id and version ids in STATUS.md.
+4. Verify: `gh release view v<x.y.z>` has the main and sources jar for each MC version; the Modrinth versions `<x.y.z>+mc26.3` and `+mc26.4` exist and hold the same sha512 (release.yml's verify step does this; once the project is public, also `curl https://api.modrinth.com/v2/project/oBN6pcGa/version`). Record the run id and version ids in STATUS.md.
 5. Roll back: never delete a published tag or version without Charlie. The usual fix is a patch release. Unlisting a Modrinth version needs the Modrinth token, which only Charlie has; moving an unpublished tag needs his OK (the v0.5.0 precedent).
 
 ## Release guard hook
@@ -98,7 +98,7 @@ T3 deletes a settled thread's worktree some time after it's settled, and gitigno
 Use the skill's brief (`templates/worker-brief.md`) with:
 
 - How many: up to 4 RigTune workers at once (skill default), and none started while free RAM is under 4 GB (`node C:/Users/Admin/.claude/skills/hq/gate-queue.mjs status`). The queue, not a worker cap, keeps Gradle builds from running together.
-- Context: "RigTune, a public client-side Fabric mod for Minecraft 26.2/26.3 that reads the PC's hardware and recommends performance mods and settings (GitHub chaotix345/rigtune). Main checkout C:\Dev\rigtune (never touch it); you are in your own worktree. Read CLAUDE.md, docs/STATUS.md and CONTRIBUTING.md first."
+- Context: "RigTune, a public client-side Fabric mod for Minecraft 26.3/26.4 that reads the PC's hardware and recommends performance mods and settings (GitHub chaotix345/rigtune). Main checkout C:\Dev\rigtune (never touch it); you are in your own worktree. Read CLAUDE.md, docs/STATUS.md and CONTRIBUTING.md first."
 - Hard limits: everything in CLAUDE.md "Hard rules"; the gate above; game tests one version at a time under the lock; `./gradlew "Reset active project"` before committing src/; no workflow dispatches or re-runs; no Claude attribution.
 - Hard limit, verbatim from the skill's template: "Never use `rm` in Bash, `git branch -D`, `git checkout -- <file>` or `git restore`: Charlie's global settings hold them for his approval, which stalls you until he wakes. Delete only inside your worktree or scratchpad, with `node -e "require('fs').rmSync('<relative path>',{recursive:true,force:true})"` (or the project language's equivalent), or overwrite outputs instead." For RigTune the equivalent is `python -c "import shutil; shutil.rmtree('<relative path>', ignore_errors=True)"`. Gradle outputs need no deleting: `./gradlew clean` or a rebuild overwrites them. To restore a file, use `git show HEAD:<path> > <path>`. Write any text that contains the discard form of git checkout with the Edit tool, never in a Bash command, because `guard.js` blocks the command text.
 - Approach, verbatim from the skill's template: "Before building, check for a much simpler route (existing config, a library already in the repo, deleting code instead of adding it) and say in the PR which you took and why. If your first real attempt fails for a reason you didn't expect, stop and report what you found rather than grinding: that's a useful result, not a failure." Brief the problem and what's known, not HQ's fix.

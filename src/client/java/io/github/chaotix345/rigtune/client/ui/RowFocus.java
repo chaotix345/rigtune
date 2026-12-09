@@ -70,7 +70,7 @@ public final class RowFocus extends AbstractWidget {
 	}
 
 	@Override
-	//? if >=26.4-alpha {
+	//? if >=26.4 {
 	/*protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 	*///?} else
 	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {

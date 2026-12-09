@@ -19,7 +19,7 @@ Capped at 140 FPS, G1 and ZGC were also the same (1% low 126 against 127). What 
 
 ## The game won't start after I pasted Java arguments
 
-When Java refuses an argument, Minecraft never starts, so RigTune can't see it; your launcher shows the error. Checked with Java 25, the version Minecraft 26.2 and 26.3 use:
+When Java refuses an argument, Minecraft never starts, so RigTune can't see it; your launcher shows the error. Checked with Java 25, the version Minecraft 26.3 and 26.4 use:
 
 | The error says | Why | Fix |
 |---|---|---|

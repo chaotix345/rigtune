@@ -4,7 +4,7 @@ Every node gets an OpenGL leg (Mesa llvmpipe); nodes from 26.3 on (SDL3, the fir
 fallback can be forced under Xvfb) also get a Vulkan leg (lavapipe). A new node gets its legs without a workflow edit,
 with or without a Sodium build (sodium_version is optional; the game tests don't need Sodium loaded).
 
-    python tools/gametest_matrix.py [--root <repo>] [--parts N]   ->   {"include": [{"mc": "26.2", "backend": "OpenGL"}, ...]}
+    python tools/gametest_matrix.py [--root <repo>] [--parts N]   ->   {"include": [{"mc": "26.3", "backend": "OpenGL"}, ...]}
 
 The dormant two-JVM split (docs/v0.5/SPEC.md 1g): with --parts N > 1 every leg becomes N legs, each running a contiguous
 slice of the game-test classes in fabric.mod.json's order (so the first class stays in part 1): "part" ("1/2") for the job

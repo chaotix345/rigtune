@@ -372,7 +372,7 @@
 			"category": "rendering",
 			"impact": "high",
 			"stability": "beta",
-			"reason": "Replaces Minecraft's renderer with its own Vulkan renderer. It can't run alongside Sodium or Iris and has no Minecraft 26.2 release, so RigTune doesn't suggest adding it.",
+			"reason": "Replaces Minecraft's renderer with its own Vulkan renderer. It can't run alongside Sodium or Iris and has no release for Minecraft 26.2 or newer, so RigTune doesn't suggest adding it.",
 			"recommendWhen": { "always": false },
 			"conflictsWith": ["sodium", "iris"]
 		},
@@ -1046,7 +1046,7 @@
 		{ "slug": "fzzy-config", "reason": "config library with generated settings screens that mods needing it pull in as a dependency" },
 		{ "slug": "lambdabettergrass", "reason": "cosmetic grass and snow blending style, no performance relevance" },
 		{ "slug": "main-menu-credits", "reason": "cosmetic title-screen text, no performance relevance" },
-		{ "slug": "mixintrace-reborn", "reason": "adds mixin names to crash reports for developers; unlisted on Modrinth with no Fabric build for 26.2 or 26.3, and not a performance mod" },
+		{ "slug": "mixintrace-reborn", "reason": "adds mixin names to crash reports for developers; unlisted on Modrinth with no Fabric build for 26.2 or newer, and not a performance mod" },
 		{ "slug": "modmenu", "reason": "the mod list and config-screen menu other mods hook into; useful, but not a performance optimization" },
 		{ "slug": "morechathistory", "reason": "raises the chat scrollback limit; QoL unrelated to performance" },
 		{ "slug": "optigui", "reason": "cosmetic GUI texture reskinning (OptiFine custom GUIs); the \"blazing fast\" in its description is about its own code, not game performance" },

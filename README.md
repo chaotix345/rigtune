@@ -7,7 +7,7 @@
 <p align="center">
   <a href="https://github.com/chaotix345/rigtune/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/chaotix345/rigtune?label=release"></a>
   <a href="https://github.com/chaotix345/rigtune/actions/workflows/build.yml"><img alt="Build status" src="https://github.com/chaotix345/rigtune/actions/workflows/build.yml/badge.svg?branch=main"></a>
-  <img alt="Minecraft 26.2 and 26.3" src="https://img.shields.io/badge/Minecraft-26.2%20%7C%2026.3-62b47a">
+  <img alt="Minecraft 26.3 and 26.4" src="https://img.shields.io/badge/Minecraft-26.3%20%7C%2026.4-62b47a">
   <img alt="Fabric, client-side" src="https://img.shields.io/badge/Fabric-client--side-dbd0b4">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/chaotix345/rigtune"></a>
 </p>
@@ -32,8 +32,8 @@ Everything in detail: [Features](docs/guide/features.md).
 
 ## Install
 
-1. You need Minecraft Java **26.2** or **26.3**, [Fabric Loader](https://fabricmc.net/use/) 0.19.5 or newer, and [Fabric API](https://modrinth.com/mod/fabric-api).
-2. Download the jar for your Minecraft version (`rigtune-<version>+mc26.2.jar` or `rigtune-<version>+mc26.3.jar`) from [GitHub Releases](https://github.com/chaotix345/rigtune/releases) or [Modrinth](https://modrinth.com/mod/rigtune), and put it in your instance's `mods` folder.
+1. You need Minecraft Java **26.3** or **26.4**, [Fabric Loader](https://fabricmc.net/use/) and [Fabric API](https://modrinth.com/mod/fabric-api). On 26.3, Loader 0.19.5 or newer works; Fabric API for 26.4 needs Loader 0.20.0 or newer.
+2. Download the jar for your Minecraft version (`rigtune-<version>+mc26.3.jar` or `rigtune-<version>+mc26.4.jar`) from [GitHub Releases](https://github.com/chaotix345/rigtune/releases) or [Modrinth](https://modrinth.com/mod/rigtune), and put it in your instance's `mods` folder. On Minecraft 26.2, use RigTune 0.5.2, the last version built for it.
 3. Optional: with [Mod Menu](https://modrinth.com/mod/modmenu), RigTune is listed there too.
 
 ## Quick start

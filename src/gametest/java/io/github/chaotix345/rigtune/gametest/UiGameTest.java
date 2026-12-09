@@ -489,10 +489,7 @@ public class UiGameTest implements FabricClientGameTest {
 			ContainerObjectSelectionList<?> list = screen.focusRecommendation("set-vanilla.renderDistance");
 			check(list != null, "the render distance row is there");
 			ScreenNarrationCollector collector = new ScreenNarrationCollector();
-			//? if >=26.3 {
-			/*collector.update(list::updateWidgetNarration, net.minecraft.client.gui.narration.NarrationTrigger.KEYBOARD);
-			*///?} else
-			collector.update(list::updateWidgetNarration);
+			collector.update(list::updateWidgetNarration, net.minecraft.client.gui.narration.NarrationTrigger.KEYBOARD);
 			return collector.collectNarrationText(false);
 		});
 		RigTune.LOGGER.info("UiGameTest: the focused row narrates: {}", narration);
@@ -545,7 +542,7 @@ public class UiGameTest implements FabricClientGameTest {
 	private static void checkLayout(ClientGameTestContext context, String name) {
 		context.runOnClient(mc -> {
 			Screen screen = mc.gui.screen();
-			//? if >=26.4-alpha {
+			//? if >=26.4 {
 			/*List<AbstractWidget> widgets = Screens.getWidgets(screen).stream().filter(w -> w.isVisible()).toList();
 			*///?} else
 			List<AbstractWidget> widgets = Screens.getWidgets(screen).stream().filter(w -> w.visible).toList();

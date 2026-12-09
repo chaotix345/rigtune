@@ -358,10 +358,7 @@ public class A11yGameTest implements FabricClientGameTest {
 			return "";
 		}
 		ScreenNarrationCollector collector = new ScreenNarrationCollector();
-		//? if >=26.3 {
-		/*collector.update(widget::updateNarration, net.minecraft.client.gui.narration.NarrationTrigger.KEYBOARD);
-		*///?} else
-		collector.update(widget::updateNarration);
+		collector.update(widget::updateNarration, net.minecraft.client.gui.narration.NarrationTrigger.KEYBOARD);
 		return collector.collectNarrationText(false);
 	}
 
@@ -494,10 +491,7 @@ public class A11yGameTest implements FabricClientGameTest {
 	private static String narration(Minecraft mc) {
 		ContainerObjectSelectionList<?> list = list(mc);
 		ScreenNarrationCollector collector = new ScreenNarrationCollector();
-		//? if >=26.3 {
-		/*collector.update(list::updateWidgetNarration, net.minecraft.client.gui.narration.NarrationTrigger.KEYBOARD);
-		*///?} else
-		collector.update(list::updateWidgetNarration);
+		collector.update(list::updateWidgetNarration, net.minecraft.client.gui.narration.NarrationTrigger.KEYBOARD);
 		return collector.collectNarrationText(false);
 	}
 
@@ -1280,7 +1274,7 @@ public class A11yGameTest implements FabricClientGameTest {
 	private static void benchLayout(ClientGameTestContext context, String name) {
 		context.runOnClient(mc -> {
 			net.minecraft.client.gui.screens.Screen screen = mc.gui.screen();
-			//? if >=26.4-alpha {
+			//? if >=26.4 {
 			/*List<AbstractWidget> widgets = Screens.getWidgets(screen).stream().filter(w -> w.isVisible()).toList();
 			*///?} else
 			List<AbstractWidget> widgets = Screens.getWidgets(screen).stream().filter(w -> w.visible).toList();
@@ -1540,7 +1534,7 @@ public class A11yGameTest implements FabricClientGameTest {
 		String shot = "settings-" + size[0] + "x" + size[1] + "-scale" + size[2];
 		boolean scrollable = context.computeOnClient(mc -> {
 			RigTuneSettingsScreen screen = (RigTuneSettingsScreen) mc.gui.screen();
-			//? if >=26.4-alpha {
+			//? if >=26.4 {
 			/*List<AbstractWidget> widgets = Screens.getWidgets(screen).stream().filter(w -> w.isVisible()).toList();
 			*///?} else
 			List<AbstractWidget> widgets = Screens.getWidgets(screen).stream().filter(w -> w.visible).toList();

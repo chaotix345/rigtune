@@ -86,7 +86,7 @@ class KillGroupTest(unittest.TestCase):
 
     def test_both_release_nodes_get_the_row_and_the_push_tier_doesn_t(self):
         release = [r for r in e2e_matrix.rows(REPO, "release") if r["id"] == "helper-kill"]
-        self.assertEqual(["26.2", "26.3"], [r["mc"] for r in release])
+        self.assertEqual(["26.3", "26.4"], [r["mc"] for r in release])
         self.assertEqual({("", "--scenario helper-kill")}, {(r["old"], r["args"]) for r in release})
         self.assertFalse([r for r in e2e_matrix.rows(REPO, "push") if r["id"] == "helper-kill"])
 

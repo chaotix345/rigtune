@@ -1,5 +1,5 @@
 // Local only (docs/v0.5/SPEC.md AC3f.4; tools/e2e/dhnote/dh_server_note.py): adds to the node project named by
-// -PdhServer.node (e.g. 26.2) a Loom production server task, dhServer, run in -PdhServer.dir with the mod jars of
+// -PdhServer.node (e.g. 26.3) a Loom production server task, dhServer, run in -PdhServer.dir with the mod jars of
 // -PdhServer.mods (paths joined by File.pathSeparator), and gives e2eClient the fixed user name -PdhServer.username, so the
 // server's ops.json can name it. Never in build.gradle or CI. The script writes server.properties (a free ephemeral port,
 // never 25565) before each start.

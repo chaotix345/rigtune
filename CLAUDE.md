@@ -1,6 +1,6 @@
 # RigTune
 
-A client-side Fabric mod for Minecraft Java 26.2 and 26.3 that reads the PC's hardware and recommends performance mods and settings. Public repo chaotix345/rigtune, MIT. Mod id `rigtune`, package `io.github.chaotix345.rigtune`. Modrinth project `oBN6pcGa`.
+A client-side Fabric mod for Minecraft Java 26.3 and 26.4 that reads the PC's hardware and recommends performance mods and settings. Public repo chaotix345/rigtune, MIT. Mod id `rigtune`, package `io.github.chaotix345.rigtune`. Modrinth project `oBN6pcGa`.
 
 ## HQ and workers
 

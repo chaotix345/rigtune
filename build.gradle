@@ -8,7 +8,7 @@ def mcVersion = stonecutter.current.version
 // Swaps (a `//$ name` comment replaces the next line). 26.4 dropped the GUI extract pass's mouseX, mouseY and
 // partialTick parameters; they moved onto GuiGraphicsExtractor. On 26.4 the override reads them back into locals of the
 // same names, so the method bodies don't change. Rewrite these as plain code when 26.3 is dropped.
-def extractFromGraphics = stonecutter.eval(mcVersion, '>=26.4-alpha')
+def extractFromGraphics = stonecutter.eval(mcVersion, '>=26.4')
 def mouseLocals = 'int mouseX = graphics.mouseX(), mouseY = graphics.mouseY(); float partialTick = graphics.partialTicks();'
 stonecutter {
 	swaps['extract_screen'] = extractFromGraphics
@@ -386,6 +386,11 @@ def productionGameTestRunDir = layout.buildDirectory.dir("run/productionClientGa
 // review-11 PERF-3: -PgametestSeedConfig=<folder> starts the game with that folder's files in config/rigtune/ (a returning
 // player: tools/gametest/returning_seed.py), each ${INSTANCE} filled in with the run folder.
 def gametestSeedConfig = providers.gradleProperty("gametestSeedConfig").map { rootProject.file(it) }
+// -PgametestGraphicsBackend=opengl|vulkan: the game starts on that backend (build.yml pins each leg's own; 26.4 prefers
+// Vulkan by default, so an OpenGL leg would otherwise only reach OpenGL by Vulkan failing). Minecraft's --graphicsBackend
+// launch argument (26.3 and 26.4) overrides the in-game setting; options.txt's preferredGraphicsBackend doesn't hold in a
+// fresh run folder (the options data fixers set it back to "default").
+def gametestGraphicsBackend = providers.gradleProperty("gametestGraphicsBackend")
 
 tasks.register("runProductionClientGameTest", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
 	def fs = objects.newInstance(InjectedFs).fs
@@ -393,7 +398,11 @@ tasks.register("runProductionClientGameTest", net.fabricmc.loom.task.prod.Client
 	mods.from(gametestJar)
 	mods.from(configurations.productionGameTestMods)
 	jvmArgs.add("-Dfabric.client.gametest")
+	programArgs.addAll(gametestGraphicsBackend.map { ["--graphicsBackend", it] }.orElse([]))
 	doFirst {
+		if (gametestGraphicsBackend.present && !(gametestGraphicsBackend.get() in ["opengl", "vulkan"])) {
+			throw new GradleException("gametestGraphicsBackend must be opengl or vulkan, not " + gametestGraphicsBackend.get())
+		}
 		fs.delete { delete productionGameTestRunDir }
 		if (gametestSeedConfig.present) {
 			String instance = productionGameTestRunDir.get().asFile.absolutePath.replace('\\', '/')
@@ -408,7 +417,7 @@ tasks.register("runProductionClientGameTest", net.fabricmc.loom.task.prod.Client
 }
 
 // v0.4 (docs/v0.4/SPEC.md 6, AC6.6): extra JVM arguments for a LOCAL game-test run, split on whitespace, e.g.
-// ./gradlew :26.2:runProductionClientGameTest -PgametestJvmArgs="-XX:+UseZGC -XX:+ZGenerational -Dusing.aikars.flags=x"
+// ./gradlew :26.3:runProductionClientGameTest -PgametestJvmArgs="-XX:+UseZGC -XX:+ZGenerational -Dusing.aikars.flags=x"
 // (JvmGameTest then checks that the notes come from the running JVM). CI passes it only on e2e.yml's battery-oshi leg
 // (two -D properties for BatteryFlowGameTest).
 def gametestJvmArgs = providers.gradleProperty("gametestJvmArgs").map { it.trim().split(/\s+/).findAll { !it.isEmpty() } }.orElse([])
@@ -650,7 +659,7 @@ sourceSets {
 tasks.named("compileE2eDowngradeJava") {
 	doFirst {
 		if (!e2eOldJar.present) {
-			throw new GradleException("Pass -Pe2e.oldJar=<path to the released rigtune-0.3.0+mc26.2.jar>")
+			throw new GradleException("Pass -Pe2e.oldJar=<path to the released rigtune-0.3.0+mc26.3.jar>")
 		}
 	}
 }

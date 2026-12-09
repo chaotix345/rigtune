@@ -79,10 +79,7 @@ public final class RigTuneClient implements ClientModInitializer {
 		RealController real = new RealController();
 		controller = real;
 		KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(RigTune.MOD_ID, "rigtune"));
-		//? if >=26.3 {
-		/*InputConstants.Type keyboard = InputConstants.Type.KEYBOARD;
-		*///?} else
-		InputConstants.Type keyboard = InputConstants.Type.KEYSYM;
+		InputConstants.Type keyboard = InputConstants.Type.KEYBOARD;
 		openKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.rigtune.open", keyboard, InputConstants.KEY_F8, category));
 
 		// preLaunch's reads (history reconcile, the helper's result, pending.json) finish first; any wait counts in clientStartedWallMs.
@@ -102,7 +99,7 @@ public final class RigTuneClient implements ClientModInitializer {
 		V05Services.registerEvents(real);
 		ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> addEntryButton(screen, width, height));
 		// The sleep overlay is the one vanilla HUD layer drawn while the GUI is hidden, which the benchmark does.
-		//? if >=26.4-alpha {
+		//? if >=26.4 {
 		/*HudElementRegistry.attachElementAfter(VanillaHudElements.SLEEP, HUD_ID, graphics -> {
 		*///?} else
 		HudElementRegistry.attachElementAfter(VanillaHudElements.SLEEP, HUD_ID, (graphics, delta) -> {
@@ -328,7 +325,7 @@ public final class RigTuneClient implements ClientModInitializer {
 		widgets.add(button);
 		// Sodium's page list sits earlier in the child list and swallows clicks in its column, so claim ours first.
 		ScreenMouseEvents.allowMouseClick(screen).register((s, event) -> {
-			//? if >=26.4-alpha {
+			//? if >=26.4 {
 			/*if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && button.isVisible() && button.isMouseOver(event.x(), event.y()) && Screens.getWidgets(s).contains(button)) {
 			*///?} else
 			if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && button.visible && button.isMouseOver(event.x(), event.y()) && Screens.getWidgets(s).contains(button)) {
@@ -373,7 +370,7 @@ public final class RigTuneClient implements ClientModInitializer {
 
 	private static boolean free(int x, int y, List<AbstractWidget> widgets) {
 		for (AbstractWidget w : widgets) {
-			//? if >=26.4-alpha {
+			//? if >=26.4 {
 			/*if (w.isVisible() && x < w.getX() + w.getWidth() && x + BUTTON_WIDTH > w.getX() && y < w.getY() + w.getHeight() && y + 20 > w.getY()) {
 			*///?} else
 			if (w.visible && x < w.getX() + w.getWidth() && x + BUTTON_WIDTH > w.getX() && y < w.getY() + w.getHeight() && y + 20 > w.getY()) {

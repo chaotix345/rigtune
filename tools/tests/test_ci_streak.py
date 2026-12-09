@@ -13,7 +13,8 @@ import gametest_matrix as gm  # noqa: E402
 
 GREEN_JOBS = [{"name": name, "conclusion": "success", "startedAt": "2026-09-27T01:00:00Z", "completedAt": "2026-09-27T01:08:00Z"}
               for name in ("java", "python", "gametest-matrix", "rules-consistency", "rules-v1-compat",
-                           "client game tests (26.2, OpenGL)", "client game tests (26.3, OpenGL)", "client game tests (26.3, Vulkan)")]
+                           "client game tests (26.3, OpenGL)", "client game tests (26.3, Vulkan)", "client game tests (26.4, OpenGL)",
+                           "client game tests (26.4, Vulkan)")]
 
 
 def run(run_id, minute, conclusion="success", attempt=1, event="workflow_dispatch", sha="abc123", status="completed"):
@@ -90,7 +91,7 @@ class StreakTests(unittest.TestCase):
     # SPEC 1g: with the split on, a leg's parts stand for the leg; a leg with no job at all breaks the streak.
     def test_a_legs_parts_count_as_the_leg(self):
         split = [j for j in GREEN_JOBS if not j["name"].startswith("client game tests (")]
-        for leg in ("26.2, OpenGL", "26.3, OpenGL", "26.3, Vulkan"):
+        for leg in ("26.3, OpenGL", "26.3, Vulkan", "26.4, OpenGL", "26.4, Vulkan"):
             for part in ("1/2", "2/2"):
                 split.append(dict(GREEN_JOBS[0], name="client game tests (%s, part %s)" % (leg, part)))
         ids, _ = self.count([run(1, 1)], {1: split})
@@ -101,10 +102,10 @@ class StreakTests(unittest.TestCase):
 
     # PLAN-21: the run's own jobs all green, plus ws-ci's minimum set, plus what a streak requires on top (the RC: E2E).
     def test_a_required_extra_job_must_be_there(self):
-        extra = ("e2e (push, 26.2)",)
+        extra = ("e2e (push, 26.3)",)
         ids, kinds = self.count([run(1, 1)], extra=extra)
         self.assertEqual("break", kinds[1])
-        with_e2e = GREEN_JOBS + [dict(GREEN_JOBS[0], name="e2e (push, 26.2)")]
+        with_e2e = GREEN_JOBS + [dict(GREEN_JOBS[0], name="e2e (push, 26.3)")]
         ids, _ = self.count([run(1, 1)], {1: with_e2e}, extra=extra)
         self.assertEqual([1], ids)
         ids, kinds = self.count([run(1, 1)], {1: GREEN_JOBS + [dict(GREEN_JOBS[0], name="compat040", conclusion="failure")]})
@@ -123,7 +124,7 @@ class StreakTests(unittest.TestCase):
         self.assertEqual([("RigTuneClientGameTest", "returned", 12345), ("BenchmarkGameTest", "threw", 180000)], details["classes"])
         self.assertEqual(820, details["requests"])
         self.assertEqual({"tickHookOnVsReference": 1.311, "tickHookOnTwinVsReference": 2.643}, details["ratios"])
-        line = cs.describe_leg("26.2, OpenGL", details)
+        line = cs.describe_leg("26.3, OpenGL", details)
         self.assertIn("820 requests", line)
         self.assertIn("tickHookOnVsReference 1.311 (twin 2.643)", line)
         self.assertIn("RigTuneClientGameTest 12.3 s, BenchmarkGameTest 180.0 s THREW", line)
@@ -141,13 +142,15 @@ class StreakTests(unittest.TestCase):
             cs.gh_text = original
 
     # review-11 CI-1: build.yml calls e2e.yml, whose `jars` job and release-tier legs are skipped by design in every push or
-    # dispatch run. The real job list of run 36380625735 (feat/v0.5.0 111cb2be, the split on) counts.
+    # dispatch run. The real job list of run 36380625735 (feat/v0.5.0 111cb2be, the split on) counts; its legs renamed for
+    # the 26.3 and 26.4 nodes (26.4 has no released jar, so no E2E push job).
     POST_E6 = [("rules-consistency", "success"), ("java", "success"), ("rules-v1-compat", "success"), ("gametest-matrix", "success"),
                ("python", "success"), ("client game tests (26.3, Vulkan, part 1/2)", "success"),
                ("client game tests (26.3, OpenGL, part 1/2)", "success"), ("client game tests (26.3, Vulkan, part 2/2)", "success"),
-               ("client game tests (26.2, OpenGL, part 2/2)", "success"), ("client game tests (26.3, OpenGL, part 2/2)", "success"),
-               ("client game tests (26.2, OpenGL, part 1/2)", "success"), ("e2e / matrix", "success"), ("e2e / jars", "skipped"),
-               ("e2e / e2e upgrade-from-0.4.0 (26.2)", "success"), ("e2e / e2e upgrade-from-0.4.0 (26.3)", "success"),
+               ("client game tests (26.4, OpenGL, part 2/2)", "success"), ("client game tests (26.3, OpenGL, part 2/2)", "success"),
+               ("client game tests (26.4, OpenGL, part 1/2)", "success"), ("client game tests (26.4, Vulkan, part 1/2)", "success"),
+               ("client game tests (26.4, Vulkan, part 2/2)", "success"), ("e2e / matrix", "success"), ("e2e / jars", "skipped"),
+               ("e2e / e2e upgrade-from-0.4.0 (26.3)", "success"),
                ("e2e / battery OSHI leg (${{ matrix.mc }})", "skipped"), ("e2e / stutter script (${{ matrix.mc }})", "skipped")]
 
     def post_e6(self, **changes):
@@ -158,11 +161,11 @@ class StreakTests(unittest.TestCase):
         ids, kinds = self.count([run(1, 1)], {1: self.post_e6()})
         self.assertEqual([1], ids, kinds)
         # The RC streak also requires the E2E push jobs.
-        ids, _ = self.count([run(1, 1)], {1: self.post_e6()}, extra=("e2e / e2e upgrade-from-0.4.0 (26.2)", "e2e / e2e upgrade-from-0.4.0 (26.3)"))
+        ids, _ = self.count([run(1, 1)], {1: self.post_e6()}, extra=("e2e / e2e upgrade-from-0.4.0 (26.3)",))
         self.assertEqual([1], ids)
 
     def test_only_the_design_skipped_e2e_jobs_may_be_skipped(self):
-        for name in ("client game tests (26.2, OpenGL, part 2/2)", "e2e / e2e upgrade-from-0.4.0 (26.3)", "e2e / matrix", "java"):
+        for name in ("client game tests (26.4, OpenGL, part 2/2)", "e2e / e2e upgrade-from-0.4.0 (26.3)", "e2e / matrix", "java"):
             with self.subTest(name=name):
                 _, kinds = self.count([run(1, 1)], {1: self.post_e6(**{name: "skipped"})})
                 self.assertEqual("break", kinds[1])
@@ -185,12 +188,12 @@ class StreakTests(unittest.TestCase):
         self.assertIn("Latest streak: **1**", text)
         self.assertIn("[1](u1)", text)
         self.assertIn("2 `abc123` workflow_dispatch: ignore (cancelled)", text)
-        self.assertIn("26.2, OpenGL 480 s", text)
+        self.assertIn("26.3, OpenGL 480 s", text)
         jobs = [dict(j, databaseId=i) for i, j in enumerate(GREEN_JOBS)]
         details = {5: cs.leg_details("Game-test class UiGameTest runTest returned in 2000 ms\n7 requests to the fake Modrinth")}
         text = cs.markdown("feat/v0.5.0", None, 5, [(runs[0], jobs)], looked, details)
-        self.assertIn("- 26.2, OpenGL: 7 requests to the fake Modrinth; classes: UiGameTest 2.0 s", text)
-        self.assertIn("- 26.3, OpenGL: no log", text)
+        self.assertIn("- 26.3, OpenGL: 7 requests to the fake Modrinth; classes: UiGameTest 2.0 s", text)
+        self.assertIn("- 26.3, Vulkan: no log", text)
 
 
 if __name__ == "__main__":

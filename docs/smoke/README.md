@@ -53,8 +53,8 @@ The clean run excludes only Xaero's World Map and Distant Horizons. Its report m
 `-PsmokeDh=stage|check` (`DhConfigSmoke`) checks a staged `DistantHorizons.toml` patch end to end from the title screen only, so the world-exit deadlock above can't happen:
 
 ```
-./gradlew :26.2:runProductionSmoke -PextraModsDir=<mods incl. DH> -PuserOptions=<options.txt> -PuserConfigDir=<config> -PsmokeDh=stage
-./gradlew :26.2:runProductionSmoke -PextraModsDir=<mods incl. DH> -PuserOptions=<options.txt> -PsmokeDh=check
+./gradlew :26.3:runProductionSmoke -PextraModsDir=<mods incl. DH> -PuserOptions=<options.txt> -PuserConfigDir=<config> -PsmokeDh=stage
+./gradlew :26.3:runProductionSmoke -PextraModsDir=<mods incl. DH> -PuserOptions=<options.txt> -PsmokeDh=check
 ```
 
 - `stage` applies the report's `dh.*` setting recommendations (it fails if there are none) and returns. The harness then quits through `Minecraft.stop()`, so `CLIENT_STOPPING` starts the apply helper as the Quit button does. Evidence goes to `run/rigtune-ac73-*`.

@@ -31,13 +31,15 @@ class GateTest(unittest.TestCase):
     def test_only_the_released_0_4_0_jar_is_accepted(self):
         tmp = Path(tempfile.mkdtemp())
         with self.assertRaises(SystemExit) as wrong_bytes:
-            compat040.check_old_jar(fake_jar(tmp / "rigtune-0.4.0+mc26.2.jar", "0.4.0+mc26.2"))
-        self.assertIn(self_update_e2e.RELEASED["0.4.0+mc26.2"][1], str(wrong_bytes.exception))
+            compat040.check_old_jar(fake_jar(tmp / "rigtune-0.4.0+mc26.3.jar", "0.4.0+mc26.3"))
+        self.assertIn(self_update_e2e.RELEASED["0.4.0+mc26.3"][1], str(wrong_bytes.exception))
         with self.assertRaises(SystemExit):
-            compat040.check_old_jar(fake_jar(tmp / "rigtune-0.3.0+mc26.2.jar", "0.3.0+mc26.2"))
+            compat040.check_old_jar(fake_jar(tmp / "rigtune-0.3.0+mc26.3.jar", "0.3.0+mc26.3"))
+        with self.assertRaises(SystemExit):
+            compat040.check_old_jar(fake_jar(tmp / "rigtune-0.4.0+mc26.2.jar", "0.4.0+mc26.2"))
 
     def test_the_pin_is_the_github_release_digest(self):
-        self.assertEqual(("rigtune-0.4.0+mc26.2.jar", "801cd3b8e91c6a27b819d64c5b433bea6d7ac99d4776cb853c873a9cafdd868a"),
+        self.assertEqual(("rigtune-0.4.0+mc26.3.jar", "2d8328d73cb4789142036325eed11d1cd4ce6678fff7ca539cab9c09781499a7"),
                          self_update_e2e.RELEASED[compat040.OLD_VERSION])
 
 

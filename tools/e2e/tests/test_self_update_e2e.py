@@ -34,7 +34,7 @@ class ArgsTest(unittest.TestCase):
     def test_defaults(self):
         args = self_update_e2e.parse_args(["--name", "n", "--old-jar", "a.jar", "--new-jar", "b.jar", "--work", "w",
                                            "--java-home", "jdk"])
-        self.assertEqual(("26.2", 443, self_update_e2e.DEFAULT_LOCK, None), (args.mc, args.port, args.lock, args.driver_api_jar))
+        self.assertEqual(("26.3", 443, self_update_e2e.DEFAULT_LOCK, None), (args.mc, args.port, args.lock, args.driver_api_jar))
         self.assertFalse(args.expect_history)
 
     def test_expect_history_values(self):

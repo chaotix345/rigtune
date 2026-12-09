@@ -108,9 +108,9 @@ class AfterBrandCancelTest(unittest.TestCase):
 
 
 class BrandRowTest(unittest.TestCase):
-    def test_one_release_row_on_26_2(self):
+    def test_one_release_row_on_26_3(self):
         rows = [r for r in e2e_matrix.rows(REPO, "release") if r["id"] == "brand-theseus"]
-        self.assertEqual([("26.2", "--scenario brand", "")], [(r["mc"], r["args"], r["old"]) for r in rows])
+        self.assertEqual([("26.3", "--scenario brand", "")], [(r["mc"], r["args"], r["old"]) for r in rows])
         self.assertEqual(list(su.BRAND_PHASES), ["brand-apply", "brand-cancel"])
 
 

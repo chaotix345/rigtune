@@ -41,7 +41,7 @@ class FindJarTest(unittest.TestCase):
         gson = jar(self.cache, "com.google.code.gson", "gson", "2.14.0")
         loader = jar(self.cache, "net.fabricmc", "fabric-loader", "0.19.5")
         slf4j = jar(self.cache, "org.slf4j", "slf4j-api", "2.0.17")
-        old = Path("rigtune-0.3.0+mc26.2.jar")
+        old = Path("rigtune-0.3.0+mc26.3.jar")
         self.assertEqual([old, gson, loader, slf4j], compat030.classpath(old, self.cache, "0.19.5"))
 
 

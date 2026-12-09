@@ -60,6 +60,7 @@ public class RigTuneClientGameTest implements FabricClientGameTest {
 		}
 		context.waitForScreen(TitleScreen.class);
 		context.waitFor(mc -> RigTuneClient.hardware() != null && RigTuneClient.controller().report() != null, 1200);
+		OshiCheck.run(RigTuneClient.hardware());
 		context.waitTicks(30);
 		context.takeScreenshot("title-toasts");
 		context.waitTicks(150);

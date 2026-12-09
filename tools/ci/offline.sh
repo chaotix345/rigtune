@@ -5,7 +5,7 @@
 # discovery works and names the host 127.0.0.1 (docs/v0.5/SPEC.md 1a; tools/ci/MulticastCheck.java checks it).
 # --timeout <duration>: GNU timeout, running as root inside the sudo, sends TERM to the command's whole process group
 # (Gradle, xvfb-run, the game) after <duration> and KILL 15 s later, although they run as the calling user.
-#   tools/ci/offline.sh [--timeout 14m] ./gradlew --no-daemon --offline :26.2:runProductionClientGameTest
+#   tools/ci/offline.sh [--timeout 14m] ./gradlew --no-daemon --offline :26.3:runProductionClientGameTest
 set -euo pipefail
 limit=()
 if [ "${1:-}" = --timeout ]; then

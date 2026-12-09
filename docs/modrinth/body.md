@@ -1,6 +1,6 @@
 RigTune reads your PC's hardware and your installed mods, and recommends the performance mods, mod settings and video settings that suit them, each with a plain-English reason. Nothing changes until you press **Apply**, and History can undo every change. An in-game benchmark then tunes your render distance to your monitor.
 
-Client-side only, for **Fabric** on Minecraft Java **26.2** and **26.3**. It isn't needed on servers.
+Client-side only, for **Fabric** on Minecraft Java **26.3** and **26.4**. It isn't needed on servers.
 
 ## What it does
 
@@ -30,8 +30,8 @@ Client-side only, for **Fabric** on Minecraft Java **26.2** and **26.3**. It isn
 
 ## Requirements
 
-- Minecraft Java 26.2 or 26.3. Download the file for your version: `rigtune-<version>+mc26.2.jar` or `rigtune-<version>+mc26.3.jar`.
-- Fabric Loader 0.19.5 or newer, [Fabric API](https://modrinth.com/mod/fabric-api) and Java 25 or newer.
+- Minecraft Java 26.3 or 26.4. Download the file for your version: `rigtune-<version>+mc26.3.jar` or `rigtune-<version>+mc26.4.jar`. On 26.2, use RigTune 0.5.2.
+- Fabric Loader 0.19.5 or newer (0.20.0 or newer on 26.4, which Fabric API for 26.4 needs), [Fabric API](https://modrinth.com/mod/fabric-api) and Java 25 or newer.
 - Optional: [Mod Menu](https://modrinth.com/mod/modmenu), where RigTune is listed with a config button.
 
 ## Compatibility

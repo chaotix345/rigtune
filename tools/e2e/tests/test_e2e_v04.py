@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import e2e_checks  # noqa: E402
 import e2e_env  # noqa: E402
+import e2e_matrix  # noqa: E402
 import self_update_e2e  # noqa: E402
 from test_e2e_env import make_jar  # noqa: E402
 
@@ -35,7 +36,10 @@ class ReleasedJarTest(unittest.TestCase):
     def test_ci_pins_the_same_jars(self):
         workflow = (REPO / ".github" / "workflows" / "build.yml").read_text(encoding="utf-8").replace("\r\n", "\n")
         pinned = dict((name, sha) for sha, name in re.findall(r"^\s*([0-9a-f]{64})  \$old/(\S+)$", workflow, re.MULTILINE))
-        self.assertEqual({name: sha for name, sha in self_update_e2e.RELEASED.values()}, pinned)
+        # A retired node's jars stay in RELEASED but nothing compiles or runs against them (e2e_matrix.RETIRED).
+        live = {name: sha for version, (name, sha) in self_update_e2e.RELEASED.items()
+                if e2e_matrix.node_of(version) not in e2e_matrix.RETIRED}
+        self.assertEqual(live, pinned)
         # The cache key names every pinned digest (its first 16 hex digits), so a new pin never reuses an old cache.
         key = re.search(r"key: (e2e-old-\S+)", workflow).group(1)
         self.assertEqual(sorted(sha[:16] for sha in pinned.values()), sorted(key.split("-")[2:]))
