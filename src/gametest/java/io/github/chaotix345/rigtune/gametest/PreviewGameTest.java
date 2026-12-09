@@ -565,7 +565,7 @@ public class PreviewGameTest implements FabricClientGameTest {
 	private static void checkLayout(ClientGameTestContext context, String name) {
 		context.runOnClient(mc -> {
 			Screen screen = mc.gui.screen();
-			//? if >=26.4-alpha {
+			//? if >=26.4 {
 			/*List<AbstractWidget> widgets = Screens.getWidgets(screen).stream().filter(w -> w.isVisible()).toList();
 			*///?} else
 			List<AbstractWidget> widgets = Screens.getWidgets(screen).stream().filter(w -> w.visible).toList();

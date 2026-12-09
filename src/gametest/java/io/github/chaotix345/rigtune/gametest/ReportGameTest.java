@@ -64,7 +64,7 @@ public class ReportGameTest implements FabricClientGameTest {
 					check(button.getX() >= 0 && button.getRight() <= screen.width && button.getBottom() <= screen.height,
 							"inside the screen at " + name + ": " + describe(button));
 					for (AbstractWidget w : Screens.getWidgets(screen)) {
-						//? if >=26.4-alpha {
+						//? if >=26.4 {
 						/*check(w == button || !w.isVisible() || !overlaps(w, button), describe(w) + " overlaps " + describe(button) + " at " + name);
 						*///?} else
 						check(w == button || !w.visible || !overlaps(w, button), describe(w) + " overlaps " + describe(button) + " at " + name);
@@ -174,7 +174,7 @@ public class ReportGameTest implements FabricClientGameTest {
 
 	private static void checkLayout(Minecraft mc, String name) {
 		Screen screen = mc.gui.screen();
-		//? if >=26.4-alpha {
+		//? if >=26.4 {
 		/*List<AbstractWidget> widgets = Screens.getWidgets(screen).stream().filter(w -> w.isVisible()).toList();
 		*///?} else
 		List<AbstractWidget> widgets = Screens.getWidgets(screen).stream().filter(w -> w.visible).toList();

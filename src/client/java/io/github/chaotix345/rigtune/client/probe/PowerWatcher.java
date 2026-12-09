@@ -3,7 +3,7 @@ package io.github.chaotix345.rigtune.client.probe;
 import io.github.chaotix345.rigtune.RigTune;
 import io.github.chaotix345.rigtune.core.profile.BatteryPrompt;
 import org.jspecify.annotations.Nullable;
-//? if >=26.4-alpha {
+//? if >=26.4 {
 /*import oshi.spi.SystemInfoFactory;
 *///?} else
 import oshi.SystemInfo;
@@ -127,7 +127,7 @@ public final class PowerWatcher {
 
 	private static List<Battery> oshiBatteries() {
 		List<Battery> sources = new ArrayList<>();
-		//? if >=26.4-alpha {
+		//? if >=26.4 {
 		/*for (PowerSource source : SystemInfoFactory.create().getHardware().getPowerSources()) {
 		*///?} else
 		for (PowerSource source : new SystemInfo().getHardware().getPowerSources()) {

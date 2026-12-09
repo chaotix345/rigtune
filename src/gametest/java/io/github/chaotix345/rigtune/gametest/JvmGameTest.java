@@ -263,7 +263,7 @@ public class JvmGameTest implements FabricClientGameTest {
 		context.runOnClient(mc -> {
 			Screen screen = mc.gui.screen();
 			for (AbstractWidget w : Screens.getWidgets(screen)) {
-				//? if >=26.4-alpha {
+				//? if >=26.4 {
 				/*if (w.isVisible()) {
 				*///?} else
 				if (w.visible) {

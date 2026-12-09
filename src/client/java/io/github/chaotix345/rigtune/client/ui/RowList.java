@@ -24,7 +24,7 @@ public abstract class RowList<E extends ContainerObjectSelectionList.Entry<E>> e
 	}
 
 	@Override
-	//? if >=26.4-alpha {
+	//? if >=26.4 {
 	/*protected void extractItem(GuiGraphicsExtractor graphics, E entry) {
 		super.extractItem(graphics, entry);
 	*///?} else {

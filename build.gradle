@@ -8,7 +8,7 @@ def mcVersion = stonecutter.current.version
 // Swaps (a `//$ name` comment replaces the next line). 26.4 dropped the GUI extract pass's mouseX, mouseY and
 // partialTick parameters; they moved onto GuiGraphicsExtractor. On 26.4 the override reads them back into locals of the
 // same names, so the method bodies don't change. Rewrite these as plain code when 26.3 is dropped.
-def extractFromGraphics = stonecutter.eval(mcVersion, '>=26.4-alpha')
+def extractFromGraphics = stonecutter.eval(mcVersion, '>=26.4')
 def mouseLocals = 'int mouseX = graphics.mouseX(), mouseY = graphics.mouseY(); float partialTick = graphics.partialTicks();'
 stonecutter {
 	swaps['extract_screen'] = extractFromGraphics

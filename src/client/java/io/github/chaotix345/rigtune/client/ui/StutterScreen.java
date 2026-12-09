@@ -26,7 +26,7 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-//? if >=26.4-alpha {
+//? if >=26.4 {
 /*import net.minecraft.network.chat.FormattedText;
 *///?}
 import net.minecraft.network.chat.MutableComponent;
@@ -735,13 +735,13 @@ public class StutterScreen extends Screen {
 			int valueWidth = l == null ? width / 3 : l.valueColumn;
 			int barX = x + labelWidth + 4;
 			int barWidth = Math.max(MIN_BAR, width - labelWidth - valueWidth - 8);
-			//? if >=26.4-alpha {
+			//? if >=26.4 {
 			/*graphics.text(font, font.substrByWidth(label, labelWidth).getString(FormattedText.DEFAULT_MAX_ITERATION), x, y, Palette.of(COLOR_TEXT), false);
 			*///?} else
 			graphics.text(font, font.substrByWidth(label, labelWidth).getString(), x, y, Palette.of(COLOR_TEXT), false);
 			graphics.fill(barX, y + 1, barX + barWidth, y + 8, Palette.of(COLOR_BAR_BG));
 			graphics.fill(barX, y + 1, barX + (int) Math.round(barWidth * share), y + 8, Palette.of(color));
-			//? if >=26.4-alpha {
+			//? if >=26.4 {
 			/*graphics.text(font, font.substrByWidth(value, valueWidth).getString(FormattedText.DEFAULT_MAX_ITERATION), barX + barWidth + 4, y, Palette.of(COLOR_LABEL), false);
 			*///?} else
 			graphics.text(font, font.substrByWidth(value, valueWidth).getString(), barX + barWidth + 4, y, Palette.of(COLOR_LABEL), false);
