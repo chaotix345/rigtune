@@ -166,8 +166,8 @@ class BuildWorkflowTests(unittest.TestCase):
         self.assertIn("unshare --net", script)
         self.assertIn("ip link set lo up", script)
 
-    # 26.4 prefers Vulkan by default: every game-test run of a leg (the fresh one and the returning-player one) prefers the
-    # leg's own backend in options.txt (build.gradle writes preferredGraphicsBackend), and the backend check still runs.
+    # 26.4 prefers Vulkan by default: every game-test run of a leg (the fresh one and the returning-player one) starts on the
+    # leg's own backend (build.gradle passes Minecraft's --graphicsBackend), and the backend check still runs.
     def test_every_leg_pins_its_own_graphics_backend(self):
         job = self.jobs["client-gametest"]
         self.assertIn("GAMETEST_GRAPHICS_BACKEND: ${{ matrix.backend == 'Vulkan' && 'vulkan' || 'opengl' }}", self.text)
@@ -177,8 +177,8 @@ class BuildWorkflowTests(unittest.TestCase):
             self.assertEqual(run.count(":runProductionClientGameTest"), run.count('"-PgametestGraphicsBackend=$GAMETEST_GRAPHICS_BACKEND"'))
         self.assertIn("Check the game used ${{ matrix.backend }}", [s.get("name") for s in job["steps"]])
         gradle = (ROOT / "build.gradle").read_text(encoding="utf-8")
-        self.assertIn('options.setText("preferredGraphicsBackend:\\"" + backend + "\\"\\n", "UTF-8")', gradle)
-        self.assertIn('backend in ["opengl", "vulkan"]', gradle)
+        self.assertIn('programArgs.addAll(gametestGraphicsBackend.map { ["--graphicsBackend", it] }.orElse([]))', gradle)
+        self.assertIn('gametestGraphicsBackend.get() in ["opengl", "vulkan"]', gradle)
 
     # AC1a.3: loopback carries multicast in the namespace, checked on every leg before the game tests.
     def test_every_leg_checks_loopback_multicast_in_the_namespace(self):

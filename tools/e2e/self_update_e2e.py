@@ -42,10 +42,9 @@ HELPER_TIMEOUT = 120
 # The helper's last line; with every op held (v0.5 4d) that is its "Held N operation(s)" line.
 HELPER_DONE = ("All operations done", "Some operations were not applied", "Nothing to apply", "Apply failed",
                "of mod-file changes for the player's choice")
-# A fresh instance: no accessibility onboarding (it would sit in front of the title screen), windowed, muted, on OpenGL
-# (26.4 prefers Vulkan by default; CI's E2E runners have no Vulkan driver).
+# A fresh instance: no accessibility onboarding (it would sit in front of the title screen), windowed, muted.
 OPTIONS = "onboardAccessibility:false\nfullscreen:false\nskipMultiplayerWarning:true\ntutorialStep:none\n" \
-          "joinedFirstServer:true\nsoundCategory_master:0.0\npreferredGraphicsBackend:\"opengl\"\n"
+          "joinedFirstServer:true\nsoundCategory_master:0.0\n"
 # Evidence and fixtures are written with LF, as the repository stores text (.gitattributes).
 LF = chr(10)
 CAPTURED = ("pending.json", "last-apply.json", "rigtune.json", "rules-cache.json", "helper.log")

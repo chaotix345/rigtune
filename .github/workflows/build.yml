@@ -244,8 +244,8 @@ jobs:
       # 26.3 and 26.4 create their window with SDL3, which asks GLX for an sRGB-capable visual that Xvfb doesn't have;
       # "skip" leaves that attribute out. Left empty (unset for SDL) on the Vulkan leg.
       SDL_OPENGL_FORCE_SRGB_FRAMEBUFFER: ${{ matrix.backend == 'OpenGL' && 'skip' || '' }}
-      # Each leg's backend is preferred in its run's options.txt (build.gradle, gametestGraphicsBackend). 26.4 prefers
-      # Vulkan by default, so without it the OpenGL leg would reach OpenGL only because Vulkan failed.
+      # Each leg starts on its own backend (build.gradle, gametestGraphicsBackend: Minecraft's --graphicsBackend). 26.4
+      # prefers Vulkan by default, so without it the OpenGL leg would reach OpenGL only because Vulkan failed.
       GAMETEST_GRAPHICS_BACKEND: ${{ matrix.backend == 'Vulkan' && 'vulkan' || 'opengl' }}
       GAMETEST_CLASSES: ${{ matrix.classes }}
     steps:
