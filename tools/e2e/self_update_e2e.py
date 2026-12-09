@@ -59,8 +59,15 @@ RELEASED = {
     "0.3.0+mc26.3": ("rigtune-0.3.0+mc26.3.jar", "cc43ebdf6b92666e5cf380004252fa59a81fa72b90f44cb280e45063cbf28084"),
     "0.4.0+mc26.2": ("rigtune-0.4.0+mc26.2.jar", "801cd3b8e91c6a27b819d64c5b433bea6d7ac99d4776cb853c873a9cafdd868a"),
     "0.4.0+mc26.3": ("rigtune-0.4.0+mc26.3.jar", "2d8328d73cb4789142036325eed11d1cd4ce6678fff7ca539cab9c09781499a7"),
+    "0.5.2+mc26.2": ("rigtune-0.5.2+mc26.2.jar", "930543a48ad8f9db10d76e4cbe820735f7e3d0eec068762b27b47d6d5da676b2"),
+    "0.5.2+mc26.3": ("rigtune-0.5.2+mc26.3.jar", "9767a68a01c18d9f612d103eb1829b852d0f3ffb8af0ec6d523156d00395f0da"),
 }
 UNDO_PHASES = ("mod-apply", "mod-undo", "mod-check")
+# --undo-after-update, after "verify" on the same instance: the new version's Undo last of the old version's Apply (its
+# update of RigTune plus the --legacy-disable test mod), with the undo driver; its helper brings the test mod back and
+# leaves RigTune's own jars alone ("RigTune never undoes its own update"). Then one more start, nothing left to undo.
+UPGRADE_UNDO_PHASES = ("upgrade-undo", "upgrade-check")
+LEGACY_ID = "e2e-legacy"
 # Plan review B-M3, on the same instance after UNDO_PHASES: Undo this on an older Apply.
 ENTRY_PHASES = ("entry-apply", "entry-undo", "entry-check")
 # docs/v0.5/SPEC.md 3f (AC3f.7), on the same instance after ENTRY_PHASES: one start with three Applies the resolver
@@ -150,6 +157,8 @@ PHASE_TITLES = {
     "stage": "Hand-over: after the old version staged its " + HANDOVER_MOD["name"] + " update, the installed jar held, and quit (helper done)",
     "update": "After the old version applied the update and quit (helper done)",
     "verify": "After the new version started on the same instance",
+    "upgrade-undo": "After the new version's Undo last of the old version's Apply and a restart (helper done)",
+    "upgrade-check": "After the next start of the new version",
     "mod-apply": "After RigTune applied {add " + ADDED_ID + " from Modrinth, disable " + OTHER_ID + "} and quit (helper done)",
     "mod-undo": "After Undo last apply and a restart (helper done)",
     "mod-check": "After the next start",
@@ -208,13 +217,14 @@ class Run:
         self.profile_instance = self.run_dir / "instance-profile"
         phases = UNDO_PHASES + ENTRY_PHASES + GUARD_PHASES + (PROFILE_PHASES if self.profile else ()) if self.undo \
             else DOWNGRADE_PHASES if self.downgrade else KILL_PHASES if self.kill else STALE_PHASES if self.stale \
-            else BRAND_PHASES if self.brand else HANDOVER_PHASES if self.handover else ("update", "verify")
+            else BRAND_PHASES if self.brand else HANDOVER_PHASES if self.handover \
+            else ("update", "verify") + (UPGRADE_UNDO_PHASES if args.undo_after_update else ())
         self.checks = {p: [] for p in phases}
         self.facts = {}
         self.jars = self.run_dir / "jars"
         # Test mods: disabled by the old version with its update (so its journal or the legacy import has a non-RigTune
         # change), and for the undo scenario one served by the fake Modrinth to add and one in mods/ to disable.
-        self.legacy_jar = self.jars / "e2e-legacy-1.0.0.jar" if args.legacy_disable and args.scenario == "self-update" else None
+        self.legacy_jar = self.jars / "{}-1.0.0.jar".format(LEGACY_ID) if args.legacy_disable and args.scenario == "self-update" else None
         self.off_jar = self.jars / "{}-1.0.0.jar".format(OFF_ID)
         self.seeded = None
         self.started = {}
@@ -374,7 +384,7 @@ class Run:
         shutil.copyfile(api, self.mods / api.name)
         extra_projects, more_projects = [], []
         if self.legacy_jar is not None:
-            e2e_env.test_mod_jar(self.legacy_jar, "e2e-legacy")
+            e2e_env.test_mod_jar(self.legacy_jar, LEGACY_ID)
             shutil.copyfile(self.legacy_jar, self.mods / self.legacy_jar.name)
         if self.undo:
             e2e_env.test_mod_jar(self.added_jar, ADDED_ID)
@@ -418,7 +428,7 @@ class Run:
             if phase in DOWNGRADE_PHASES:
                 lines.append("-Drigtune.e2e.disable=" + OFF_ID)
             if phase == "update" and self.legacy_jar is not None:
-                lines.append("-Drigtune.e2e.alsoDisable=e2e-legacy")
+                lines.append("-Drigtune.e2e.alsoDisable=" + LEGACY_ID)
             if self.undo:
                 lines += ["-Drigtune.e2e.addSlug=" + ADDED_ID, "-Drigtune.e2e.addProject=" + ADDED_PROJECT, "-Drigtune.e2e.disable=" + OTHER_ID,
                           "-Drigtune.e2e.entryMods={}:{},{}:{}".format(FIRST_ID, FIRST_PROJECT, SECOND_ID, SECOND_PROJECT),
@@ -434,6 +444,10 @@ class Run:
         code = self.gradle("gradle-driver.log", *self.driver_args(":{}:{}".format(self.mc, self.driver_jar_task())))
         if code != 0:
             raise SystemExit("building the driver failed; see " + str(self.run_dir / "gradle-driver.log"))
+        if self.args.undo_after_update:
+            code = self.gradle("gradle-undo-driver.log", *self.driver_args(":{}:e2eUndoDriverJar".format(self.mc), UPGRADE_UNDO_PHASES[0]))
+            if code != 0:
+                raise SystemExit("building the undo driver failed; see " + str(self.run_dir / "gradle-undo-driver.log"))
 
     def guard_catalog(self):
         """guard-apply's test mods, and their Modrinth projects: PIN_TARGET and REV_TARGET with the installed version and
@@ -496,7 +510,10 @@ class Run:
                   e2e_env.version("E2EDhNew", self.handover_jars["update"], now - datetime.timedelta(hours=1), self.mc)])]
 
     def phase_jvm_lines(self, phase):
-        """The hand-over's per-start JVM arguments: its stage start applies HANDOVER_MOD's update, not RigTune's."""
+        """Per-start JVM arguments: the hand-over's stage start applies HANDOVER_MOD's update, not RigTune's; the
+        upgrade's undo starts bring back the test mod the old version disabled."""
+        if phase in UPGRADE_UNDO_PHASES:
+            return ["-Drigtune.e2e.disable=" + LEGACY_ID]
         return ["-Drigtune.e2e.updateId=update:" + HANDOVER_MOD["id"]] if self.handover and phase == "stage" else []
 
     def held_paths(self):
@@ -525,9 +542,9 @@ class Run:
         return "e2eUndoDriverJar" if self.undo or self.kill or self.stale or self.brand else "e2eDowngradeDriverJar" if self.downgrade \
             else "e2eDriverJar"
 
-    def driver_args(self, task):
-        """The Gradle task plus the properties that pick and build this scenario's driver."""
-        if self.undo or self.kill or self.stale or self.brand:
+    def driver_args(self, task, phase=None):
+        """The Gradle task plus the properties that pick and build this scenario's driver (for a phase: that phase's)."""
+        if self.undo or self.kill or self.stale or self.brand or phase in UPGRADE_UNDO_PHASES:
             return [task, "-Pe2e.driver=undo"]
         if self.downgrade:
             return [task, "-Pe2e.driver=downgrade", "-Pe2e.oldJar=" + str(self.api_jar)]
@@ -828,7 +845,7 @@ class Run:
         self.log("launching the client, phase " + phase)
         started = time.time()
         self.started[phase] = log_state(self.instance)
-        code = self.gradle("gradle-{}.log".format(phase), *self.driver_args(":{}:e2eClient".format(self.mc)),
+        code = self.gradle("gradle-{}.log".format(phase), *self.driver_args(":{}:e2eClient".format(self.mc), phase),
                            "-Pe2e.instance=" + str(self.instance), "-Pe2e.jvmArgsFile=" + str(self.run_dir / "jvm-{}.txt".format(phase)))
         self.facts["{}Seconds".format(phase)] = round(time.time() - started)
         self.log("client exited (gradle exit {}) after {} s".format(code, self.facts["{}Seconds".format(phase)]))
@@ -934,6 +951,34 @@ class Run:
                                                        cmdlines, statuses_before)
         checks.insert(0, e2e_checks.Check("the relaunched client exited normally", code == 0, "gradle exit {}".format(code)))
         self.checks["verify"] = checks
+        return all(c.ok for c in checks)
+
+    def run_upgrade_undo(self):
+        """--undo-after-update (UPGRADE_UNDO_PHASES): the new version undoes the old version's Apply, which updated RigTune
+        and disabled the test mod; then it starts once more."""
+        legacy = self.legacy_jar.name
+        entries = [e for e in e2e_checks.history_entries(self.instance) or []
+                   if e.get("kind") == "apply" and any(c.get("file") == legacy for c in e.get("changes", []))]
+        if len(entries) != 1:
+            self.log("no single Apply of the old version disables {}; the undo is skipped".format(legacy))
+            return False
+        entry = entries[0].get("id")
+        self.facts["upgradeApplyEntry"] = entry
+        code, helper_ok, _ = self.launch_and_apply("upgrade-undo")
+        checks = e2e_checks.after_upgrade_undo(self.instance, self.old_jar, self.new_jar, legacy, self.driver("upgrade-undo"), entry)
+        checks.insert(0, e2e_checks.Check("the client exited normally and the helper finished", code == 0 and helper_ok,
+                                          "gradle exit {}, helper finished: {}".format(code, helper_ok)))
+        self.checks["upgrade-undo"] = checks
+        if not all(c.ok for c in checks):
+            return False
+        mods_before = e2e_checks.listing(self.mods)
+        statuses_before = e2e_checks.history_statuses(self.instance)
+        code = self.launch("upgrade-check")
+        self.snapshot("upgrade-check")
+        checks = e2e_checks.after_upgrade_check(self.instance, self.new_jar, LEGACY_ID, self.driver("upgrade-check"), mods_before,
+                                                statuses_before)
+        checks.insert(0, e2e_checks.Check("the client exited normally", code == 0, "gradle exit {}".format(code)))
+        self.checks["upgrade-check"] = checks
         return all(c.ok for c in checks)
 
     def run_undo_scenario(self):
@@ -1157,6 +1202,9 @@ class Run:
             if self.legacy_jar is not None:
                 lines.append("- The old version also disabled `{}` in the same apply (a change that isn't RigTune's own, for "
                              "the journal check)".format(self.legacy_jar.name))
+            if self.args.undo_after_update:
+                lines.append("- Then the new version's Undo last of that apply (entry {}: RigTune's own jars skipped, `{}` back), "
+                             "and one more start".format(self.facts.get("upgradeApplyEntry"), self.legacy_jar.name))
             if self.handover:
                 lines += ["- Hand-over (vg §1.5, the coordinator's decision (b)): `{}` installed ({} {}), the fake Modrinth serves `{}`; "
                           "the installed jar is held ({}) through both starts of the old version and released for the new one's".format(
@@ -1280,7 +1328,7 @@ class Run:
                 if self.run_handover():
                     verdict = "PASS"
             elif self.run_update():
-                if self.run_verify():
+                if self.run_verify() and (not self.args.undo_after_update or self.run_upgrade_undo()):
                     verdict = "PASS"
             else:
                 self.log("update checks failed; the relaunch is skipped")
@@ -1524,7 +1572,7 @@ def parse_args(argv):
                              "stale-seed: the new version starts on --seed's state, whose staged group can never run (AC2H.6); "
                              "brand: Apply everything under the Modrinth App's brand, then Cancel the held file group (AC4j.3); "
                              "handover: --old-jar stages a held mod update that fails at two exits, then the new version finishes it (vg §1.5)")
-    parser.add_argument("--old-jar", help="self-update: the installed RigTune jar (a released one: 0.1.0, 0.2.0 or 0.3.0)")
+    parser.add_argument("--old-jar", help="self-update: the installed RigTune jar (a released one, RELEASED)")
     parser.add_argument("--old-sha256", help="expected sha256 of --old-jar")
     parser.add_argument("--new-jar", required=True, help="self-update: the update the fake Modrinth serves; undo: the installed jar")
     parser.add_argument("--written", action="append",
@@ -1533,6 +1581,9 @@ def parse_args(argv):
     parser.add_argument("--seed", help="self-update: seed the instance from a folder like tools/e2e/seeds/v010-dh (H-M2)")
     parser.add_argument("--legacy-disable", action="store_true",
                         help="self-update: the old version also disables a test mod in the same apply, so the journal check has a change that isn't RigTune's")
+    parser.add_argument("--undo-after-update", action="store_true",
+                        help="self-update, with --legacy-disable: after the verify start, the new version undoes the old "
+                             "version's Apply (Undo last: RigTune's own jars skipped, the test mod back) and starts once more")
     parser.add_argument("--driver-api-jar", help="the released jar the driver compiles against (default --old-jar)")
     parser.add_argument("--work", required=True, help="scratch folder for the run (a fresh instance is made inside)")
     parser.add_argument("--mc", default="26.3")
@@ -1576,6 +1627,8 @@ def parse_args(argv):
         args.profile_names = args.profile_names or ["Battery", "Max FPS"]
         if len(args.profile_names) != 2 or not all(args.profile_names):
             parser.error("--profile-names needs two profile names")
+    if args.undo_after_update and (args.scenario != "self-update" or not args.legacy_disable or args.seed):
+        parser.error("--undo-after-update is for the self-update scenario with --legacy-disable, without --seed")
     if args.expect_history and args.scenario != "self-update":
         parser.error("--expect-history is for the self-update scenario")
     return args

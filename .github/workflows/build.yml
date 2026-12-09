@@ -116,7 +116,7 @@ jobs:
       - uses: actions/cache@v6
         with:
           path: build/e2e-old
-          key: e2e-old-98a2a2e14d7cc49f-cc43ebdf6b92666e-2d8328d73cb47891
+          key: e2e-old-98a2a2e14d7cc49f-cc43ebdf6b92666e-2d8328d73cb47891-9767a68a01c18d9f
       - name: Resolve dependencies (network)
         env:
           GH_TOKEN: ${{ github.token }}
@@ -125,7 +125,7 @@ jobs:
           tools/ci/retry.sh ./gradlew --no-daemon prefetchDependencies
           old=build/e2e-old
           mkdir -p "$old"
-          for spec in 'v0.2.0 rigtune-0.2.0+mc26.3.jar' 'v0.3.0 rigtune-0.3.0+mc26.3.jar' 'v0.4.0 rigtune-0.4.0+mc26.3.jar'; do
+          for spec in 'v0.2.0 rigtune-0.2.0+mc26.3.jar' 'v0.3.0 rigtune-0.3.0+mc26.3.jar' 'v0.4.0 rigtune-0.4.0+mc26.3.jar'                       'v0.5.2 rigtune-0.5.2+mc26.3.jar'; do
             read -r tag asset <<< "$spec"
             [ -s "$old/$asset" ] || tools/ci/retry.sh gh release download "$tag" -R "$GITHUB_REPOSITORY" -p "$asset" -D "$old" --clobber
           done
@@ -133,6 +133,7 @@ jobs:
           98a2a2e14d7cc49fcaa1fde087d40d1ace277b721ee6bc9d1ba94ced29a0a7d9  $old/rigtune-0.2.0+mc26.3.jar
           cc43ebdf6b92666e5cf380004252fa59a81fa72b90f44cb280e45063cbf28084  $old/rigtune-0.3.0+mc26.3.jar
           2d8328d73cb4789142036325eed11d1cd4ce6678fff7ca539cab9c09781499a7  $old/rigtune-0.4.0+mc26.3.jar
+          9767a68a01c18d9f612d103eb1829b852d0f3ffb8af0ec6d523156d00395f0da  $old/rigtune-0.5.2+mc26.3.jar
           EOF
       # Stonecutter rewrites src/ when the active Minecraft version is switched. Commits must be in the state
       # of the VCS version, 26.3 (settings.gradle vcsVersion, stonecutter.gradle active), with canonical comments.
@@ -163,9 +164,11 @@ jobs:
           ./gradlew --offline :26.3:compileE2eJava "-Pe2e.oldJar=$old/rigtune-0.2.0+mc26.3.jar"
           ./gradlew --offline :26.3:compileE2eJava "-Pe2e.oldJar=$old/rigtune-0.3.0+mc26.3.jar"
           ./gradlew --offline :26.3:compileE2eJava "-Pe2e.oldJar=$old/rigtune-0.4.0+mc26.3.jar"
+          ./gradlew --offline :26.3:compileE2eJava "-Pe2e.oldJar=$old/rigtune-0.5.2+mc26.3.jar"
           ./gradlew --offline :26.4:compileE2eJava "-Pe2e.oldJar=$old/rigtune-0.2.0+mc26.3.jar"
           ./gradlew --offline :26.4:compileE2eJava "-Pe2e.oldJar=$old/rigtune-0.3.0+mc26.3.jar"
           ./gradlew --offline :26.4:compileE2eJava "-Pe2e.oldJar=$old/rigtune-0.4.0+mc26.3.jar"
+          ./gradlew --offline :26.4:compileE2eJava "-Pe2e.oldJar=$old/rigtune-0.5.2+mc26.3.jar"
           ./gradlew --offline :26.3:compileE2eDowngradeJava "-Pe2e.oldJar=$old/rigtune-0.3.0+mc26.3.jar"
           ./gradlew --offline :26.3:compileE2eDowngradeJava "-Pe2e.oldJar=$old/rigtune-0.4.0+mc26.3.jar"
           ./gradlew --offline :26.4:compileE2eDowngradeJava "-Pe2e.oldJar=$old/rigtune-0.3.0+mc26.3.jar"
@@ -198,8 +201,8 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  # The self-update E2E on this run's jars (docs/v0.5/SPEC.md 3a; .github/workflows/e2e.yml): the push tier, 0.4.0 → new
-  # on every node, on every push. A pull request into main from a feat/v* branch (the release PR) runs the release tier.
+  # The self-update E2E on this run's jars (docs/v0.5/SPEC.md 3a; .github/workflows/e2e.yml): the push tier, each node's
+  # newest release → new (0.5.2 → new on 26.3, with the new version's Undo of 0.5.2's Apply), on every push. A pull request into main from a feat/v* branch (the release PR) runs the release tier.
   e2e:
     needs: java
     uses: ./.github/workflows/e2e.yml
