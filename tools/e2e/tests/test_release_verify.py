@@ -65,6 +65,21 @@ class CheckNodeTest(unittest.TestCase):
                 self.assertEqual(1, len(failures(self.check([version(**{field: value})]))), field)
 
 
+class ReleasedOnlyTest(unittest.TestCase):
+    # A dry run on 26.3 and 26.4 checks v0.5.2, which has 26.2 and 26.3 jars: 26.4 is skipped, 26.3 is checked.
+    def test_nodes_without_a_jar_in_the_release_are_skipped(self):
+        rows = release_verify.expected("v0.5.2", ["26.3", "26.4"])
+        kept, skipped = release_verify.released_only(rows, {"rigtune-0.5.2+mc26.2.jar", "rigtune-0.5.2+mc26.3.jar",
+                                                             "rigtune-0.5.2+mc26.3-sources.jar"})
+        self.assertEqual([("26.3", "rigtune-0.5.2+mc26.3.jar", "0.5.2+mc26.3", "release")], kept)
+        self.assertEqual(["26.4"], skipped)
+
+    def test_a_release_with_none_of_the_nodes_keeps_nothing(self):
+        kept, skipped = release_verify.released_only(release_verify.expected("v0.4.0", ["26.4"]), {"rigtune-0.4.0+mc26.3.jar"})
+        self.assertEqual([], kept)
+        self.assertEqual(["26.4"], skipped)
+
+
 class NodesTest(unittest.TestCase):
     def test_nodes_come_from_versions(self):
         root = Path(tempfile.mkdtemp())

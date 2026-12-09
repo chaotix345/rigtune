@@ -8,8 +8,12 @@ and then:
 - the version's number is <version>+mc<node>, its game versions exactly [<node>], its loaders exactly ["fabric"], and its
   type build.gradle's rule (a plain release id publishes as a release, anything else as an alpha).
 
-    python tools/e2e/release_verify.py --tag v0.5.0 [--repo owner/name] [--nodes 26.2 26.3]
+    python tools/e2e/release_verify.py --tag v0.5.0 [--repo owner/name] [--nodes 26.2 26.3] [--released-nodes-only]
     (env: MODRINTH_TOKEN, GH_TOKEN or GITHUB_TOKEN)
+
+--released-nodes-only (release.yml's dry run, which checks an older release): nodes the tag's release has no jar for are
+skipped with a notice, and at least one node must be checked. A real release checks its own tag without it, so a missing
+jar there still fails.
 
 Prints "verified: …" per check, "::error::…" per failure; exit 1 on any failure. Reads only.
 """
@@ -50,6 +54,12 @@ def nodes(root):
     return gametest_matrix.nodes(root)
 
 
+def released_only(rows, assets):
+    """The expected rows whose jar the release has, and the nodes skipped (assets: the release's asset names)."""
+    kept = [row for row in rows if row[1] in assets]
+    return kept, [row[0] for row in rows if row[1] not in assets]
+
+
 def check_node(mc, asset, number, kind, data, versions, fetch):
     """(ok, message) per check for one node. data: the GitHub asset's bytes; versions: the authenticated version list;
     fetch(url) -> bytes."""
@@ -80,15 +90,30 @@ def main(argv=None):
     parser.add_argument("--tag", required=True)
     parser.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY", "chaotix345/rigtune"))
     parser.add_argument("--nodes", nargs="*", help="default: versions/*/")
+    parser.add_argument("--released-nodes-only", action="store_true",
+                        help="skip nodes the tag's release has no jar for (a dry run checking an older release)")
     args = parser.parse_args(argv)
     token = os.environ.get("MODRINTH_TOKEN")
     if not token:
         raise SystemExit("MODRINTH_TOKEN isn't set: the version list of a project in moderation needs it")
     mcs = args.nodes or nodes(HERE.parent.parent)
+    rows = expected(args.tag, mcs)
+    if args.released_nodes_only:
+        listing = subprocess.run(["gh", "release", "view", args.tag, "--repo", args.repo, "--json", "assets", "--jq", ".assets[].name"],
+                                 capture_output=True, text=True)
+        if listing.returncode != 0:
+            print("::error::could not list {}'s assets: {}".format(args.tag, listing.stderr.strip()))
+            return 1
+        rows, skipped = released_only(rows, set(listing.stdout.split()))
+        for mc in skipped:
+            print("::notice::{} has no {} jar; skipping that node".format(args.tag, mc))
+        if not rows:
+            print("::error::{} has a jar for none of the nodes {}".format(args.tag, mcs))
+            return 1
     versions = json.loads(_get("https://api.modrinth.com/v2/project/{}/version".format(PROJECT), token))
     scratch = Path(tempfile.mkdtemp(prefix="release-verify-"))
     failed = False
-    for mc, asset, number, kind in expected(args.tag, mcs):
+    for mc, asset, number, kind in rows:
         download = subprocess.run(["gh", "release", "download", args.tag, "--repo", args.repo, "-p", asset, "-D", str(scratch), "--clobber"],
                                   capture_output=True, text=True)
         if download.returncode != 0:
