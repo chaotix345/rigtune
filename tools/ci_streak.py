@@ -31,7 +31,7 @@ REQUIRED_JOBS = ("java", "python", "gametest-matrix", "rules-consistency", "rule
 
 
 def required_legs(root):
-    """build.yml's game-test legs (tools/gametest_matrix.py, from versions/*/): ("26.2, OpenGL", ...)."""
+    """build.yml's game-test legs (tools/gametest_matrix.py, from versions/*/): ("26.3, OpenGL", ...)."""
     return tuple("%s, %s" % (leg["mc"], leg["backend"]) for leg in gametest_matrix.legs(root))
 
 
@@ -79,7 +79,7 @@ def job_log(job_id, repo=None):
 
 
 def part_of(name):
-    """(k, n) for "client game tests (26.2, OpenGL, part k/n)", None otherwise."""
+    """(k, n) for "client game tests (26.3, OpenGL, part k/n)", None otherwise."""
     m = re.search(r", part (\d+)/(\d+)\)$", name)
     return (int(m.group(1)), int(m.group(2))) if m and name.startswith(GAME_TEST_PREFIX) else None
 
@@ -90,7 +90,7 @@ def design_skipped(job, required):
 
 
 def leg_of(name):
-    """"26.2, OpenGL" for "client game tests (26.2, OpenGL)" and its parts ("…, part 1/2)"); None for other jobs."""
+    """"26.3, OpenGL" for "client game tests (26.3, OpenGL)" and its parts ("…, part 1/2)"); None for other jobs."""
     if not name.startswith(GAME_TEST_PREFIX) or not name.endswith(")"):
         return None
     return re.sub(r", part \d+/\d+$", "", name[len(GAME_TEST_PREFIX):-1])

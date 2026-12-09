@@ -15,7 +15,7 @@ loads is a copy in the run's folder (a jar handed in from a player's instance is
 processes whose command line names the run's folder are ever killed. It takes the game-test lock itself; run it with
 two build slots (the server's and the client's Gradle builds run at once):
 
-    python tools/e2e/dhnote/dh_server_note.py --rigtune-jar <jar> --dh-jar <DistantHorizons-3.3.2-26.2-fabric-neoforge.jar>
+    python tools/e2e/dhnote/dh_server_note.py --rigtune-jar <jar> --dh-jar <DistantHorizons-<version>-26.3-fabric-neoforge.jar>
         --fabric-api <jar> --sodium <jar> --work <short scratch dir> [--phases explore:90,limited:240,dhserver:240]
 """
 
@@ -262,7 +262,7 @@ class NoteRun:
 
 def parse_args(argv):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--node", default="26.2")
+    parser.add_argument("--node", default="26.3")
     parser.add_argument("--rigtune-jar", required=True)
     parser.add_argument("--dh-jar", required=True, help="Distant Horizons for the node (copied; the original is only read)")
     parser.add_argument("--fabric-api", required=True)
