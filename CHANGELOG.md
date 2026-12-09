@@ -6,6 +6,8 @@ for each release becomes that release's Modrinth changelog (`build.gradle`'s
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-09
+
 ### Added
 - **Minecraft 26.4.** RigTune 0.6.0 comes as two jars, `+mc26.3` and `+mc26.4`. On 26.4 it reads the graphics card, CPU, memory and battery as on 26.3, through the newer OSHI that 26.4 ships. Fabric API for 26.4 needs Fabric Loader 0.20.0 or newer; on 26.3, RigTune still runs on Loader 0.19.5.
 
