@@ -214,6 +214,11 @@ Results so far (`docs/v0.3/verification/mc-tooling/`):
   42 overrides still override; 13 of 171 referenced classes changed, none in a way RigTune uses; the
   reflection and mixin names are still there. (The research trial counted only the constant-pool
   references to those classes: 308 with its source sets, `main,client,gametest,test`.)
+- `26.3 -> 26.4` (the release, 9 Dec 2026, port PR B): 993 references, 16 `MISSING` and 2 `CHANGED`, 43 overrides
+  and 23 abstract methods flagged, all of them the breaks the `>=26.4` blocks and the extract swaps handle (the
+  extract pass, `AbstractWidget.visible`, `FormattedText.getString`, the HUD lambda, `CycleButton`, OSHI 7's
+  `SystemInfo`, `getBaseHeight` and `getUncachedNoiseBiome`). The mixin targets and the `Options` reflection names
+  still resolve; `Gui.update` matched only by coincidence (the string `"update"` in `LauncherInfo`).
 - `26.2 -> 26.3` (a positive control): it finds the breaks the `//? if` blocks handle (`GpuDevice`
   and `DeviceInfo` moved, `InputConstants$Type.KEYSYM`, `getRefreshRate`) and the 4 classes whose
   bytecode differs between the two builds; it also flags `Window.minimized`, a coincidence (see

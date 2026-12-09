@@ -40,7 +40,8 @@ TELEPORT_WINDOW = 10
 # StutterReport.MAX_WORST: the spikes a session lists (its tags count them all).
 MAX_WORST = 10
 OPTIONS = ("onboardAccessibility:false", "pauseOnLostFocus:false", "tutorialStep:none", "skipMultiplayerWarning:true",
-           "joinedFirstServer:true", "soundCategory_master:0.0", "renderDistance:12", "simulationDistance:8", "fullscreen:false")
+           "joinedFirstServer:true", "soundCategory_master:0.0", "renderDistance:12", "simulationDistance:8", "fullscreen:false",
+           'preferredGraphicsBackend:"opengl"')
 GC_LINE = re.compile(r"\[(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d+)[+-]\d{4}\]\[([\d.]+)s\]\[\w+\s*\]\[gc\s*\] GC\(\d+\) (Pause [^0-9]*?) .*? ([\d.]+)ms$")
 
 
