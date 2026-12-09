@@ -53,12 +53,33 @@ final class OshiCheck {
 		if (System.getProperty("os.name", "").toLowerCase(Locale.ROOT).startsWith("windows")) {
 			check(cards > 0, "OSHI lists the graphics card");
 		}
+		// The battery: OSHI's power sources without the placeholder Windows reports on desktops ("System Battery" with an
+		// unknown device and chemistry and a capacity of 1). The rule is written out here rather than calling HardwareProbe's
+		// filter: a source counts when its device or chemistry is known and its capacity is above 1.
+		int sources = 0;
+		int notCounted = 0;
+		boolean battery = false;
+		boolean discharging = false;
 		for (PowerSource source : hal.getPowerSources()) {
+			sources++;
 			RigTune.LOGGER.info("OshiCheck: power source {} / {} / {}, capacity {} of {} (design {}), online {}, discharging {}",
 					source.getName(), source.getDeviceName(), source.getChemistry(), source.getCurrentCapacity(), source.getMaxCapacity(),
 					source.getDesignCapacity(), source.isPowerOnLine(), source.isDischarging());
+			boolean unnamed = (source.getDeviceName() == null || "unknown".equalsIgnoreCase(source.getDeviceName()))
+					&& (source.getChemistry() == null || "unknown".equalsIgnoreCase(source.getChemistry()));
+			if (unnamed || Math.max(source.getMaxCapacity(), source.getDesignCapacity()) <= 1) {
+				notCounted++;
+			} else {
+				battery = true;
+				discharging |= !source.isPowerOnLine() && source.isDischarging();
+			}
 		}
-		RigTune.LOGGER.info("OshiCheck: RigTune's battery {}, on battery {}", hw.hasBattery(), hw.onBattery());
+		RigTune.LOGGER.info("OshiCheck: {} power source(s), {} not a battery; RigTune's battery {}, on battery {}", sources, notCounted,
+				hw.hasBattery(), hw.onBattery());
+		// On a desktop with only the placeholder, both must be false.
+		check(hw.hasBattery() == battery, "RigTune's battery is OSHI's real batteries, the placeholder not counted (" + sources + " source(s), "
+				+ notCounted + " not counted): " + hw.hasBattery() + " vs " + battery);
+		check(hw.onBattery() == discharging, "RigTune's on-battery is OSHI's discharging batteries: " + hw.onBattery() + " vs " + discharging);
 	}
 
 	private static void check(boolean condition, String message) {
