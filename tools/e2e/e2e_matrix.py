@@ -1,15 +1,15 @@
 """Prints the self-update E2E matrix for e2e.yml, per tier (docs/v0.5/SPEC.md 3a, AC3a.2), from one table.
 
 Old jars, their GitHub release tags and sha256 come from self_update_e2e.RELEASED (a version without "+mc<node>" is
-26.2's: 0.1.0 had no other node); the nodes from versions/*/ (tools/gametest_matrix.py), so a new node gets its rows
+26.2's: 0.1.0 had no other node; 26.2 is retired since 0.6.0); the nodes from versions/*/ (tools/gametest_matrix.py), so a new node gets its rows
 without an edit here. The push tier is each node's newest release updating to the new jar; the release tier is every
 row (a superset of push). `args` is shell-quoted for the harness (tools/e2e/self_update_e2e.py); the workflow adds
 --name, --mc, --new-jar, --work, --evidence, --lock none and, for a row with an old jar, --old-jar.
 
     python tools/e2e/e2e_matrix.py --tier push|release [--root <repo>]
-    python tools/e2e/e2e_matrix.py --nodes   ->  ["26.2","26.3"]
-    ->  {"include": [{"id": "upgrade-from-0.4.0", "mc": "26.2", "old": "0.4.0+mc26.2", "tag": "v0.4.0",
-                      "asset": "rigtune-0.4.0+mc26.2.jar", "sha256": "…", "args": "--expect-history auto"}, ...]}
+    python tools/e2e/e2e_matrix.py --nodes   ->  ["26.3","26.4"]
+    ->  {"include": [{"id": "upgrade-from-0.4.0", "mc": "26.3", "old": "0.4.0+mc26.3", "tag": "v0.4.0",
+                      "asset": "rigtune-0.4.0+mc26.3.jar", "sha256": "…", "args": "--expect-history auto"}, ...]}
 """
 
 import argparse
@@ -29,10 +29,14 @@ import self_update_e2e  # noqa: E402
 TIERS = ("push", "release")
 # 0.1.0's fabric.mod.json names no node; it was built for 26.2 only.
 DEFAULT_NODE = "26.2"
-# Seeds (tools/e2e/seeds/<name>): the released version whose state they are, and its node.
-SEEDS = {"v010-dh": "0.1.0"}
-# AC2H.6: seeds the new version starts on directly (--scenario stale-seed), on the node their state comes from.
-STALE_SEEDS = {"v010-dh-app-reinstalled": DEFAULT_NODE, "v010-dh-app-reinstalled-disabled": DEFAULT_NODE}
+# AC4j.3: the launcher-brand leg's node (26.2 until 0.6.0 retired it).
+BRAND_NODE = "26.3"
+# Seeds (tools/e2e/seeds/<name>): the released version whose state they are, and its node. v010-dh (0.1.0's, so 26.2's)
+# went with the 26.2 node in 0.6.0.
+SEEDS = {}
+# AC2H.6: seeds the new version starts on directly (--scenario stale-seed). Their state is 0.1.0's on 26.2 (the jar names
+# say so); since 26.2's retirement they run on 26.3, which reads the same files.
+STALE_SEEDS = {"v010-dh-app-reinstalled": "26.3", "v010-dh-app-reinstalled-disabled": "26.3"}
 # The release tier's rows with no old jar, and the downgrade targets, per node.
 UNDO = (("undo-profiles", ["--scenario", "undo", "--profile-switch", "profile", "--profile-names", "Battery,Max FPS"]),
         ("undo-settings", ["--scenario", "undo", "--profile-switch", "settings"]),
@@ -45,7 +49,7 @@ DOWNGRADE_TO = ("0.4.0", "0.3.0")
 HANDOVER_FROM = "0.4.0+mc26.3"
 # Nodes removed from versions/ (docs/v0.6/checklist.md section 2). A row the tables above pin to one is an error, since
 # nodes() no longer lists it and the row would just vanish. RELEASED's jars for one are skipped: those rows are per node.
-RETIRED = frozenset()
+RETIRED = frozenset({"26.2"})
 
 
 def node_of(version):
@@ -75,7 +79,7 @@ def rows(root, tier):
     """The tier's rows, node by node in version order."""
     if tier not in TIERS:
         raise ValueError("unknown tier " + tier)
-    pinned = [("brand-theseus", DEFAULT_NODE), ("handover-from-" + core(HANDOVER_FROM) + "-dh", node_of(HANDOVER_FROM))]
+    pinned = [("brand-theseus", BRAND_NODE), ("handover-from-" + core(HANDOVER_FROM) + "-dh", node_of(HANDOVER_FROM))]
     pinned += [("seeded-" + seed, node_of(version)) for seed, version in SEEDS.items()]
     pinned += [("seeded-" + seed, node) for seed, node in STALE_SEEDS.items()]
     retired = ["{} on {}".format(row_id, mc) for row_id, mc in pinned if mc in RETIRED]
@@ -99,8 +103,8 @@ def rows(root, tier):
         if HANDOVER_FROM in releases:
             out.append(_row("handover-from-" + core(HANDOVER_FROM) + "-dh", mc, ["--scenario", "handover"], HANDOVER_FROM))
         out += [_row(row_id, mc, args) for row_id, args in (UNDO if has_sodium(root, mc) else NO_SODIUM_UNDO)]
-        if mc == DEFAULT_NODE:
-            # AC4j.3: the launcher-brand leg, 26.2 only (SPEC 3a's release tier).
+        if mc == BRAND_NODE:
+            # AC4j.3: the launcher-brand leg, one node only (SPEC 3a's release tier).
             out.append(_row("brand-theseus", mc, ["--scenario", "brand"]))
         for target in DOWNGRADE_TO:
             old = next((v for v in releases if core(v) == target), None)

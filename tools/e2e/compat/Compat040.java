@@ -51,7 +51,7 @@ import java.util.stream.Stream;
  * The released-jar compatibility harness for 0.4.0 (docs/v0.5/SPEC.md 3b, AC3b.1): feeds files 0.5 writes (the
  * v040-written and v050-written fixture sets, composed by tools/e2e/written.py) to the RELEASED 0.4.0 jar's own classes.
  * Run by tools/e2e/compat040.py as a single-file program, compiled at launch against the released
- * rigtune-0.4.0+mc26.2.jar, Gson 2.14.0 (what MC 26.2/26.3 ship), fabric-loader and slf4j; never against this
+ * rigtune-0.4.0+mc26.3.jar, Gson 2.14.0 (what MC 26.2/26.3 ship), fabric-loader and slf4j; never against this
  * repository's sources.
  *
  * <pre>java -cp &lt;jars&gt; Compat040.java --config &lt;instance&gt;/config --rules &lt;rules-v2.json&gt; --scratch &lt;dir&gt;</pre>
@@ -60,8 +60,8 @@ import java.util.stream.Stream;
  * --scratch (the AwarenessStore and RestoreMarker checks work on copies).
  */
 public final class Compat040 {
-	private static final String VERSION = "0.4.0+mc26.2";
-	private static final String MC = "26.2";
+	private static final String VERSION = "0.4.0+mc26.3";
+	private static final String MC = "26.3";
 
 	private final List<String> lines = new ArrayList<>();
 	private boolean failed;

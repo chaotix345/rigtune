@@ -1,8 +1,8 @@
 """Self-update end-to-end test (SPEC item 5): an installed RigTune finds its update on a fake Modrinth, applies it, and
 the post-exit helper swaps the jars; then the new version starts on the same instance and reads the old state.
 
-    python tools/e2e/self_update_e2e.py --name dev-v030-to-040 --old-jar <rigtune-0.3.0+mc26.2.jar> --old-sha256 <hex>
-        --new-jar versions/26.2/build/libs/rigtune-0.4.0-dev+mc26.2.jar --work <scratch dir> --expect-history auto
+    python tools/e2e/self_update_e2e.py --name dev-v030-to-040 --old-jar <rigtune-0.3.0+mc26.3.jar> --old-sha256 <hex>
+        --new-jar versions/26.3/build/libs/rigtune-<version>+mc26.3.jar --work <scratch dir> --expect-history auto
         [--evidence docs/smoke/self-update/<name>] [--capture-fixtures src/test/resources/v010/captured]
 
 Launches a real Minecraft client twice (./gradlew :<mc>:e2eClient), holding the machine-wide game-test lock. See
@@ -1535,7 +1535,7 @@ def parse_args(argv):
                         help="self-update: the old version also disables a test mod in the same apply, so the journal check has a change that isn't RigTune's")
     parser.add_argument("--driver-api-jar", help="the released jar the driver compiles against (default --old-jar)")
     parser.add_argument("--work", required=True, help="scratch folder for the run (a fresh instance is made inside)")
-    parser.add_argument("--mc", default="26.2")
+    parser.add_argument("--mc", default="26.3")
     parser.add_argument("--fabric-api", help="fabric-api jar (default: from the Gradle cache)")
     parser.add_argument("--evidence", help="copy the evidence here (replaces an earlier evidence folder only)")
     parser.add_argument("--capture-fixtures", help="write the old version's files here, templated (${INSTANCE}); passing runs only")

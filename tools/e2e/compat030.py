@@ -4,7 +4,7 @@ read by the RELEASED 0.3.0 jar's own Journal, HistoryModel, UndoPlanner, Benchma
 ClientSettings and RulesLoader (tools/e2e/compat/Compat030.java, compiled at launch against that jar, Gson 2.14.0,
 fabric-loader and slf4j from the Gradle cache; never against this repository's sources).
 
-    python tools/e2e/compat030.py --old-jar <rigtune-0.3.0+mc26.2.jar> [--out <report.json>]
+    python tools/e2e/compat030.py --old-jar <rigtune-0.3.0+mc26.3.jar> [--out <report.json>]
 
 Exit 0: every check passed; 1: a check failed or is missing. CI runs it in the "Compile the E2E drivers" step."""
 
@@ -69,7 +69,7 @@ def missing(lines):
 
 def parse_args(argv):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--old-jar", required=True, help="the released rigtune-0.3.0+mc26.2.jar")
+    parser.add_argument("--old-jar", required=True, help="the released rigtune-0.3.0+mc26.3.jar")
     parser.add_argument("--written", action="append",
                         help="a fixture root (repeatable; default: v040-written, plus v050-written when it exists: "
                              "docs/v0.5/SPEC.md AC3b.2)")
@@ -91,7 +91,7 @@ def main(argv=None):
     old = Path(args.old_jar).resolve()
     version = self_update_e2e.e2e_env.mod_json(old)["version"]
     problem = self_update_e2e.released_problem(version, e2e_checks.digest(old, "sha256"))
-    if version != "0.3.0+mc26.2" or problem:
+    if version != "0.3.0+mc26.3" or problem:
         raise SystemExit("{} isn't the released 0.3.0 jar Compat030.java is written for: {}".format(old, problem or version))
 
     instance = Path(args.work or tempfile.mkdtemp(prefix="compat030-")).resolve() / "instance"

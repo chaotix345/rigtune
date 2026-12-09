@@ -112,7 +112,7 @@ jobs:
       max-parallel: 6
       matrix: ${{ fromJSON(needs.matrix.outputs.matrix) }}
     env:
-      # 26.3 creates its window with SDL3, which asks GLX for an sRGB-capable visual that Xvfb doesn't have (build.yml).
+      # 26.3 and 26.4 create their window with SDL3, which asks GLX for an sRGB-capable visual that Xvfb doesn't have (build.yml).
       SDL_OPENGL_FORCE_SRGB_FRAMEBUFFER: skip
       MC: ${{ matrix.mc }}
       SCENARIO: ${{ matrix.id }}
@@ -324,7 +324,7 @@ jobs:
             exit 1
           fi
           tools/ci/offline.sh --timeout 14m ./gradlew --no-daemon --offline ":$MC:runProductionClientGameTest" \
-            -PgametestClasses=BatteryFlowGameTest "-PgametestModJar=${found[0]}" \
+            -PgametestClasses=BatteryFlowGameTest "-PgametestModJar=${found[0]}" -PgametestGraphicsBackend=opengl \
             "-PgametestJvmArgs=-Doshi.os.linux.allowudev=false -Drigtune.gametest.fakeBattery=/sys/class/power_supply/BAT0/uevent" \
             --stacktrace
       - name: Upload the evidence

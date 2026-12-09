@@ -163,8 +163,8 @@ class BuildWorkflowTest(unittest.TestCase):
 
     def test_the_java_job_runs_both_compat_harnesses_on_the_pinned_jars(self):
         compat = next(s for s in steps(self.jobs["java"]) if "compat040.py" in s)
-        self.assertIn('python3 tools/e2e/compat040.py --old-jar "$old/rigtune-0.4.0+mc26.2.jar"', compat)
-        self.assertIn('python3 tools/e2e/compat030.py --old-jar "$old/rigtune-0.3.0+mc26.2.jar"', compat)
+        self.assertIn('python3 tools/e2e/compat040.py --old-jar "$old/rigtune-0.4.0+mc26.3.jar"', compat)
+        self.assertIn('python3 tools/e2e/compat030.py --old-jar "$old/rigtune-0.3.0+mc26.3.jar"', compat)
         self.assertNotIn("retry", compat)
 
 

@@ -32,7 +32,7 @@ import java.util.stream.Stream;
 /**
  * The released-jar compatibility harness (docs/v0.4/SPEC.md item 3, AC3.3; plan review H-M1): feeds files written by
  * 0.4 to the RELEASED 0.3.0 jar's own classes. Run by tools/e2e/compat030.py as a single-file program, compiled at
- * launch against the classpath it gets: the released rigtune-0.3.0+mc26.2.jar, Gson 2.14.0 (what MC 26.2/26.3 ship),
+ * launch against the classpath it gets: the released rigtune-0.3.0+mc26.3.jar, Gson 2.14.0 (what MC 26.2/26.3 ship),
  * fabric-loader and slf4j. Never compiled against this repository's sources.
  *
  * <pre>java -cp &lt;jars&gt; Compat030.java --config &lt;instance&gt;/config --rules &lt;rules-v2.json&gt;</pre>
@@ -40,8 +40,8 @@ import java.util.stream.Stream;
  * Prints one line per check ("PASS name | detail" or "FAIL name | detail") and exits 1 if any failed.
  */
 public final class Compat030 {
-	private static final String VERSION = "0.3.0+mc26.2";
-	private static final String MC = "26.2";
+	private static final String VERSION = "0.3.0+mc26.3";
+	private static final String MC = "26.3";
 	private static final List<String> NEW_RULES_SECTIONS = List.of("profileTemplates", "stutterAdvice");
 
 	private final List<String> lines = new ArrayList<>();

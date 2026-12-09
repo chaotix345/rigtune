@@ -386,6 +386,9 @@ def productionGameTestRunDir = layout.buildDirectory.dir("run/productionClientGa
 // review-11 PERF-3: -PgametestSeedConfig=<folder> starts the game with that folder's files in config/rigtune/ (a returning
 // player: tools/gametest/returning_seed.py), each ${INSTANCE} filled in with the run folder.
 def gametestSeedConfig = providers.gradleProperty("gametestSeedConfig").map { rootProject.file(it) }
+// -PgametestGraphicsBackend=opengl|vulkan: the game starts with that backend preferred in options.txt (build.yml pins each
+// leg's own; 26.4 prefers Vulkan by default, so an OpenGL leg would otherwise only reach OpenGL by Vulkan failing).
+def gametestGraphicsBackend = providers.gradleProperty("gametestGraphicsBackend")
 
 tasks.register("runProductionClientGameTest", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
 	def fs = objects.newInstance(InjectedFs).fs
@@ -395,6 +398,15 @@ tasks.register("runProductionClientGameTest", net.fabricmc.loom.task.prod.Client
 	jvmArgs.add("-Dfabric.client.gametest")
 	doFirst {
 		fs.delete { delete productionGameTestRunDir }
+		if (gametestGraphicsBackend.present) {
+			String backend = gametestGraphicsBackend.get()
+			if (!(backend in ["opengl", "vulkan"])) {
+				throw new GradleException("gametestGraphicsBackend must be opengl or vulkan, not " + backend)
+			}
+			File options = productionGameTestRunDir.get().file("options.txt").asFile
+			options.parentFile.mkdirs()
+			options.setText("preferredGraphicsBackend:\"" + backend + "\"\n", "UTF-8")
+		}
 		if (gametestSeedConfig.present) {
 			String instance = productionGameTestRunDir.get().asFile.absolutePath.replace('\\', '/')
 			fs.copy {
