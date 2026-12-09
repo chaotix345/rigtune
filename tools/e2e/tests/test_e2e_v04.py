@@ -28,8 +28,14 @@ def failing(checks):
 
 class ReleasedJarTest(unittest.TestCase):
     def test_every_released_old_side_is_pinned(self):
-        self.assertEqual({"0.1.0", "0.2.0+mc26.2", "0.3.0+mc26.2", "0.2.0+mc26.3", "0.3.0+mc26.3", "0.4.0+mc26.2", "0.4.0+mc26.3"},
+        self.assertEqual({"0.1.0", "0.2.0+mc26.2", "0.3.0+mc26.2", "0.2.0+mc26.3", "0.3.0+mc26.3", "0.4.0+mc26.2", "0.4.0+mc26.3",
+                          "0.5.2+mc26.2", "0.5.2+mc26.3"},
                          set(self_update_e2e.RELEASED))
+        # gh release view v0.5.2 (asset digests), and the downloaded bytes.
+        self.assertEqual(("rigtune-0.5.2+mc26.3.jar", "9767a68a01c18d9f612d103eb1829b852d0f3ffb8af0ec6d523156d00395f0da"),
+                         self_update_e2e.RELEASED["0.5.2+mc26.3"])
+        self.assertEqual(("rigtune-0.5.2+mc26.2.jar", "930543a48ad8f9db10d76e4cbe820735f7e3d0eec068762b27b47d6d5da676b2"),
+                         self_update_e2e.RELEASED["0.5.2+mc26.2"])
         self.assertEqual(("rigtune-0.3.0+mc26.2.jar", "5717f65cb90c71aaeda844b7bd56e3ce9255e83f44418af0cfc6a589050cd7e9"),
                          self_update_e2e.RELEASED["0.3.0+mc26.2"])
 

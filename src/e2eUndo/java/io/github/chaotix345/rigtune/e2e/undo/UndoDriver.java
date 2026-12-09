@@ -56,6 +56,9 @@ import java.util.TreeMap;
  * <li>{@code mod-undo}: Undo last apply: records the plan, screenshots the confirmation screen, presses its Undo button,
  * waits until the reversals are staged, quits.</li>
  * <li>{@code mod-check}: records the loaded mods and what is left to undo, screenshots the undo screen, quits.</li>
+ * <li>{@code upgrade-undo}, {@code upgrade-check} (tools/e2e/README.md, --undo-after-update): mod-undo and mod-check on an
+ * instance a released RigTune updated, whose last Apply updated RigTune and disabled the mod -Drigtune.e2e.disable; the
+ * undo waits until that mod's enable is staged (RigTune's own jars are never undone).</li>
  * <li>{@code entry-apply} (plan review B-M3): one Apply per slug:project pair of -Drigtune.e2e.entryMods, each staged
  * before the next; quits.</li>
  * <li>{@code entry-undo}: Undo this on the entry -Drigtune.e2e.entryId (the older Apply): records undoPlanFor's plan,
@@ -138,7 +141,7 @@ public final class UndoDriver implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
-		if (phase == null || !List.of("mod-apply", "mod-undo", "mod-check", "entry-apply", "entry-undo", "entry-check",
+		if (phase == null || !List.of("mod-apply", "mod-undo", "mod-check", "upgrade-undo", "upgrade-check", "entry-apply", "entry-undo", "entry-check",
 				"profile-apply", "profile-undo", "profile-check", "profile-undo-all", "profile-check-all", "kill-first", "kill-second",
 				"kill-check", "guard-apply", "stale-check", "brand-apply", "brand-cancel").contains(phase)) {
 			return;
@@ -275,7 +278,7 @@ public final class UndoDriver implements ClientModInitializer {
 					next(Step.WAIT_STAGED);
 				}
 			}
-			case "mod-undo" -> {
+			case "mod-undo", "upgrade-undo" -> {
 				if (stepTicks == 1) {
 					UndoPlan plan = controller.undoPlan(false);
 					recordPlan("undoPlan", plan);
@@ -286,7 +289,7 @@ public final class UndoDriver implements ClientModInitializer {
 					result.put("undoOf", plan.undoOf());
 					minecraft.gui.setScreen(new UndoScreen(minecraft.gui.screen(), controller, false));
 				} else if (stepTicks == 2 * SECOND) {
-					screenshot(minecraft, "e2e-mod-undo-1-plan.png");
+					screenshot(minecraft, "e2e-" + phase + "-1-plan.png");
 				} else if (stepTicks == 3 * SECOND && pressConfirm(minecraft)) {
 					next(Step.WAIT_STAGED);
 				}
@@ -336,7 +339,7 @@ public final class UndoDriver implements ClientModInitializer {
 					next(Step.QUIT);
 				}
 			}
-			case "mod-check" -> {
+			case "mod-check", "upgrade-check" -> {
 				if (stepTicks == 1) {
 					UndoPlan plan = controller.undoPlan(false);
 					recordPlan("undoPlanAfter", plan);
@@ -344,7 +347,7 @@ public final class UndoDriver implements ClientModInitializer {
 							: (int) plan.items().stream().filter(i -> i.action() != UndoPlan.Action.SKIP).count());
 					minecraft.gui.setScreen(new UndoScreen(minecraft.gui.screen(), controller, false));
 				} else if (stepTicks == 2 * SECOND) {
-					screenshot(minecraft, "e2e-mod-check-1-undo.png");
+					screenshot(minecraft, "e2e-" + phase + "-1-undo.png");
 				} else if (stepTicks == 3 * SECOND) {
 					next(Step.QUIT);
 				}
@@ -702,6 +705,10 @@ public final class UndoDriver implements ClientModInitializer {
 		if (phase.equals("mod-apply")) {
 			return ops.stream().anyMatch(op -> "ENABLE_FILE".equals(op.get("type")) && addSlug.equals(op.get("modId")))
 					&& ops.stream().anyMatch(op -> "DISABLE_FILE".equals(op.get("type")) && fileName(op.get("path")).equals(disableFile));
+		}
+		if (phase.equals("upgrade-undo")) {
+			return ops.stream().anyMatch(op -> "ENABLE_FILE".equals(op.get("type"))
+					&& (disable.equals(op.get("modId")) || fileName(op.get("to")).startsWith(disable)));
 		}
 		// mod-undo: one reversal per change: a disable of the added jar, an enable of the disabled one.
 		return ops.stream().anyMatch(op -> "DISABLE_FILE".equals(op.get("type")) && fileName(op.get("path")).startsWith(addSlug))

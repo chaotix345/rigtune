@@ -34,9 +34,10 @@ BRAND_NODE = "26.3"
 # Seeds (tools/e2e/seeds/<name>): the released version whose state they are, and its node. v010-dh (0.1.0's, so 26.2's)
 # went with the 26.2 node in 0.6.0.
 SEEDS = {}
-# AC2H.6: seeds the new version starts on directly (--scenario stale-seed). Their state is 0.1.0's on 26.2 (the jar names
-# say so); since 26.2's retirement they run on 26.3, which reads the same files.
-STALE_SEEDS = {"v010-dh-app-reinstalled": "26.3", "v010-dh-app-reinstalled-disabled": "26.3"}
+# AC2H.6: seeds the new version starts on directly (--scenario stale-seed), on every node. Their state is 0.1.0's on 26.2
+# (the jar names say so; the jars are fake); every node reads the same files. On a node no released RigTune was built for
+# (26.4 in 0.6.0) they are its only start on state an older version wrote.
+STALE_SEEDS = ("v010-dh-app-reinstalled", "v010-dh-app-reinstalled-disabled")
 # The release tier's rows with no old jar, and the downgrade targets, per node.
 UNDO = (("undo-profiles", ["--scenario", "undo", "--profile-switch", "profile", "--profile-names", "Battery,Max FPS"]),
         ("undo-settings", ["--scenario", "undo", "--profile-switch", "settings"]),
@@ -45,8 +46,12 @@ UNDO = (("undo-profiles", ["--scenario", "undo", "--profile-switch", "profile", 
 # part, which stages Sodium config (review-11 CI-4).
 NO_SODIUM_UNDO = (("undo", ["--scenario", "undo"]), ("helper-kill", ["--scenario", "helper-kill"]))
 DOWNGRADE_TO = ("0.4.0", "0.3.0")
-# vg §1.5's generated seed as the hand-over 0.2.0+ keep (--scenario handover): the released version it starts from, on its node.
-HANDOVER_FROM = "0.4.0+mc26.3"
+# vg §1.5's generated seed as the hand-over 0.2.0+ keep (--scenario handover): the released versions it starts from, each
+# on its node. 0.5.2 is the last release before 0.6.0, so its pending ops are the ones most players carry into 0.6.0.
+HANDOVER_FROM = ("0.5.2+mc26.3", "0.4.0+mc26.3")
+# Upgrades from these versions on (0.5.2 is most players' path to 0.6.0) also run the new version's Undo of the old
+# version's Apply (--undo-after-update, with --legacy-disable's test mod as the change to undo).
+UNDO_AFTER_UPDATE_FROM = (0, 5)
 # Nodes removed from versions/ (docs/v0.6/checklist.md section 2). A row the tables above pin to one is an error, since
 # nodes() no longer lists it and the row would just vanish. RELEASED's jars for one are skipped: those rows are per node.
 RETIRED = frozenset({"26.2"})
@@ -79,9 +84,8 @@ def rows(root, tier):
     """The tier's rows, node by node in version order."""
     if tier not in TIERS:
         raise ValueError("unknown tier " + tier)
-    pinned = [("brand-theseus", BRAND_NODE), ("handover-from-" + core(HANDOVER_FROM) + "-dh", node_of(HANDOVER_FROM))]
+    pinned = [("brand-theseus", BRAND_NODE)] + [("handover-from-" + core(old) + "-dh", node_of(old)) for old in HANDOVER_FROM]
     pinned += [("seeded-" + seed, node_of(version)) for seed, version in SEEDS.items()]
-    pinned += [("seeded-" + seed, node) for seed, node in STALE_SEEDS.items()]
     retired = ["{} on {}".format(row_id, mc) for row_id, mc in pinned if mc in RETIRED]
     if retired:
         raise ValueError("rows on a retired node (move or drop them in e2e_matrix.py): " + ", ".join(retired))
@@ -89,7 +93,8 @@ def rows(root, tier):
     for mc in gametest_matrix.nodes(root):
         releases = sorted((v for v in self_update_e2e.RELEASED if node_of(v) == mc), key=_key, reverse=True)
         for version in releases:
-            args = (["--legacy-disable"] if _key(version) < (0, 2) else []) + ["--expect-history", "auto"]
+            later = _key(version) >= UNDO_AFTER_UPDATE_FROM
+            args = (["--legacy-disable"] if _key(version) < (0, 2) or later else []) + ["--expect-history", "auto"]                 + (["--undo-after-update"] if later else [])
             row = _row("upgrade-from-" + core(version), mc, args, version)
             if tier == "release" or version == releases[0]:
                 out.append(row)
@@ -98,10 +103,8 @@ def rows(root, tier):
         for seed, version in SEEDS.items():
             if version in releases:
                 out.append(_row("seeded-" + seed, mc, ["--seed", "tools/e2e/seeds/" + seed, "--expect-history", "auto"], version))
-        out += [_row("seeded-" + seed, mc, ["--scenario", "stale-seed", "--seed", "tools/e2e/seeds/" + seed])
-                for seed, node in STALE_SEEDS.items() if node == mc]
-        if HANDOVER_FROM in releases:
-            out.append(_row("handover-from-" + core(HANDOVER_FROM) + "-dh", mc, ["--scenario", "handover"], HANDOVER_FROM))
+        out += [_row("seeded-" + seed, mc, ["--scenario", "stale-seed", "--seed", "tools/e2e/seeds/" + seed]) for seed in STALE_SEEDS]
+        out += [_row("handover-from-" + core(old) + "-dh", mc, ["--scenario", "handover"], old) for old in HANDOVER_FROM if old in releases]
         out += [_row(row_id, mc, args) for row_id, args in (UNDO if has_sodium(root, mc) else NO_SODIUM_UNDO)]
         if mc == BRAND_NODE:
             # AC4j.3: the launcher-brand leg, one node only (SPEC 3a's release tier).

@@ -46,8 +46,11 @@ Two more modes (Phase 5):
   - Loom wraps the client in `xvfb-run -a` when `CI` is set.
 - **`e2e_matrix.py --tier push|release`** prints the scenarios from one table.
   - Old jars, tags and sha256 come from `RELEASED`; the nodes from `versions/*/`.
-  - Push: each node's newest release → new.
-  - Release: every released jar → new; the `v010-dh` seed; undo with `--profile-switch profile` and `settings`; `helper-kill`; downgrades to 0.4.0 and 0.3.0.
+  - Push: each node's newest release → new (0.6.0: `upgrade-from-0.5.2` on 26.3; 26.4 has no released RigTune, so no
+    push row).
+  - Release: every released jar → new; the stale seeds on every node; the hand-overs from 0.5.2 and 0.4.0; undo with
+    `--profile-switch profile` and `settings`; `helper-kill`; the brand leg; downgrades to 0.4.0 and 0.3.0.
+  - An upgrade from 0.5 or later (`UNDO_AFTER_UPDATE_FROM`) also runs `--legacy-disable --undo-after-update` (below).
 - **`.github/workflows/e2e.yml`** (reusable) runs one job per row (at most 6 at once) on the jars artifact the caller names; nothing is rebuilt.
   - Its one "(network)" step runs ws-ci's `prefetchDependencies` and `downloadAssets` (the Gradle cache gets fabric-api and Sodium, which the harness copies into its instances). It also downloads the old jar on a cache miss (`gh release download`, retried), and checks the jar with `sha256sum -c` either way.
   - The harness then runs its own Gradle calls `--offline` (`--gradle-arg=--offline`).
@@ -63,6 +66,15 @@ Two more modes (Phase 5):
   compat030.
   - Each `v050-written` set's `expect.json` is interpreted by `Compat040.java` on that set alone (a spare copy for the
     checks that write). A check of a file the set doesn't hold fails.
+- **`--undo-after-update`** (self-update with `--legacy-disable`): the player's path from 0.5.2 to 0.6.0 on 26.3, past
+  the first start. 0.5.2's Apply updates RigTune and disables the test mod `e2e-legacy`; after `verify`, two more starts
+  of the new version with the undo driver:
+  - `upgrade-undo`: Undo last on 0.5.2's entry. The plan skips RigTune's own jars ("RigTune never undoes its own
+    update") and reverts the test mod; at exit the helper enables it again. Checks: only the new RigTune jar, the old one
+    still disabled; last-apply.json holds just the reversal; history.json has one undo entry, the test mod's change
+    REVERTED and RigTune's two changes still APPLIED.
+  - `upgrade-check`: the new version loads with the test mod, nothing is left to undo, and the start changes no file
+    or journal status.
 - **`--scenario helper-kill`** (AC3f.5), on the new jar's own instance:
   - An update group of a test mod is staged, with its journal entry: disable 1.0.0, enable the downloaded 1.1.0.
   - Op 2's source is held from the first start until the helper at its exit has recorded the group in
@@ -70,7 +82,8 @@ Two more modes (Phase 5):
   - The next exit's helper applies the whole group. The start after that loads 1.1.0, and History shows the group
     APPLIED.
   - Evidence: `kill.json`, `unfinished-groups-after-kill.json`.
-- **`--scenario stale-seed --seed <folder>`** (AC2H.6), for `tools/e2e/seeds/v010-dh-app-reinstalled` and `-disabled`.
+- **`--scenario stale-seed --seed <folder>`** (AC2H.6), for `tools/e2e/seeds/v010-dh-app-reinstalled` and `-disabled`,
+  on every node (the jars are fake, so 26.4, which no released RigTune was built for, runs them too).
   The new version starts directly on a seeded state whose staged group can never run: the mod was reinstalled at the
   group's target name, and RigTune's download is gone. A 0.1.0 helper would mark that group done at its own exit, so the
   seeded self-update path never hands the state on.
@@ -82,8 +95,8 @@ Two more modes (Phase 5):
   - Apply everything, then quit: the helper holds the file group, mods/ stays byte-identical, and the settings apply.
   - On the next start, the held notice's Cancel them drops the group: the download becomes `.rigtune-superseded`, the
     journal change DISCARDED, and no helper runs at exit.
-- **`--scenario handover`** (vg §1.5, generated from a released old version; release tier: `handover-from-0.4.0-dh` on
-  26.3): a fake Distant Horizons 3.3.0 is installed and the fake Modrinth serves 3.3.2. The installed jar is held
+- **`--scenario handover`** (vg §1.5, generated from a released old version; release tier: `handover-from-0.5.2-dh` and
+  `handover-from-0.4.0-dh` on 26.3): a fake Distant Horizons 3.3.0 is installed and the fake Modrinth serves 3.3.2. The installed jar is held
   (`held()`) through both of the old version's starts.
   - `stage`: the old version applies the DH update only (`-Drigtune.e2e.updateId=update:distanthorizons`); at its exit the
     helper fails the group on the held jar, which stays in pending.json with one failed run counted.

@@ -649,6 +649,73 @@ def after_mod_check(instance, added_id, other_id, driver, mods_before, statuses_
     return checks
 
 
+# --- The new version undoes the old version's Apply (--undo-after-update) ---------------------------------------------
+# The old version's Apply updated RigTune and disabled a test mod (--legacy-disable); after the new version's first start,
+# its Undo last skips RigTune's own jars (UndoPlanner: "RigTune never undoes its own update") and brings the test mod back.
+
+def after_upgrade_undo(instance, old_jar, new_jar, other_name, driver, apply_entry_id):
+    """The new version undid the old version's Apply and the helper ran after the restart."""
+    instance = Path(instance)
+    mods = instance / "mods"
+    old_name, new_name = Path(old_jar).name, Path(new_jar).name
+    driver = driver or {}
+    items = driver.get("undoPlan") or []
+    reverts = [i for i in items if i.get("action") == "REVERT"]
+    skips = [i for i in items if i.get("action") == "SKIP"]
+    checks = [Check("the driver undid the old version's Apply: the other mod reverted, RigTune's own jars skipped",
+                    driver.get("ok") is True and driver.get("undoOf") == apply_entry_id and len(reverts) == 1
+                    and reverts[0].get("needsRestart") is True and skips and len(skips) + len(reverts) == len(items),
+                    "error: {}; undoOf: {} (expected {}); plan: {}".format(driver.get("error"), driver.get("undoOf"), apply_entry_id,
+                                                                           items))]
+    checks.append(Check("the other mod is back", (mods / other_name).is_file() and not (mods / (other_name + ".disabled")).exists(),
+                        "{} exists: {}; .disabled exists: {}".format(other_name, (mods / other_name).is_file(),
+                                                                     (mods / (other_name + ".disabled")).exists())))
+    jars = rigtune_jars(mods)
+    checks.append(Check("RigTune stays updated: only the new jar, the old one disabled",
+                        jars == [new_name] and (mods / (old_name + ".disabled")).is_file(),
+                        "rigtune*.jar in mods: {}; {}.disabled exists: {}".format(jars, old_name, (mods / (old_name + ".disabled")).is_file())))
+    checks.append(_clean(instance))
+    ops = _ops(instance)
+    checks.append(Check("last-apply.json: the reversal op OK", ops == [("ENABLE_FILE", other_name, "OK")], "results: {}".format(ops)))
+    entries = history_entries(instance) or []
+    applied = [c for e in entries if e.get("id") == apply_entry_id for c in e.get("changes", [])]
+    undos = [e for e in entries if e.get("kind") == "undo"]
+    undo_changes = [c for e in undos for c in e.get("changes", [])]
+    other = [c for c in applied if c.get("file") == other_name]
+    own = sorted((c.get("action"), c.get("file"), c.get("status")) for c in applied if c.get("file") != other_name)
+    ok = (len(undos) == 1 and undos[0].get("undoOf") == apply_entry_id and len(other) == 1 and other[0].get("status") == "REVERTED"
+          and own == sorted([("disable", old_name, "APPLIED"), ("enable", new_name, "APPLIED")]) and len(undo_changes) == 1
+          and undo_changes[0].get("status") == "APPLIED" and undo_changes[0].get("reverts") == other[0].get("id"))
+    checks.append(Check("history.json: the undo APPLIED, the other change REVERTED, RigTune's changes still APPLIED", ok,
+                        "the Apply's changes: {}; undo entries: {}; undo changes: {}".format(
+                            [(c.get("action"), c.get("file"), c.get("status")) for c in applied], [e.get("undoOf") for e in undos],
+                            [(c.get("action"), c.get("file"), c.get("status"), c.get("reverts")) for c in undo_changes])))
+    return checks
+
+
+def after_upgrade_check(instance, new_jar, other_id, driver, mods_before, statuses_before):
+    """The next start after the undo: the new RigTune loads with the other mod, and nothing is left to undo."""
+    instance = Path(instance)
+    driver = driver or {}
+    loaded = driver.get("loadedMods") or []
+    version = e2e_env.mod_json(new_jar)["version"]
+    checks = [Check("the driver checked", driver.get("ok") is True, "error: {}".format(driver.get("error"))),
+              Check("the new RigTune is loaded", driver.get("rigtuneVersion") == version,
+                    "loaded {} (expected {})".format(driver.get("rigtuneVersion"), version)),
+              Check("the other mod loads again", other_id in loaded, "{} loaded: {}".format(other_id, other_id in loaded)),
+              Check("nothing left to undo", driver.get("undoableItems") == 0, "undoable items: {}".format(driver.get("undoableItems")))]
+    crashes = sorted(p.name for p in (instance / "crash-reports").glob("*")) if (instance / "crash-reports").is_dir() else []
+    checks.append(Check("no crash report", not crashes, "crash-reports: {}".format(crashes)))
+    after = listing(instance / "mods")
+    checks.append(Check("mods unchanged by the relaunch", after == mods_before, "unchanged" if after == mods_before else
+                        "before {} after {}".format(sorted(mods_before), sorted(after))))
+    statuses = history_statuses(instance)
+    checks.append(Check("history.json statuses unchanged", statuses == statuses_before,
+                        "unchanged" if statuses == statuses_before else "before {} after {}".format(statuses_before, statuses)))
+    checks.append(_clean(instance))
+    return checks
+
+
 # --- Undo this on an older Apply, after a restart (plan review B-M3) ---------------------------------------------------
 
 def _file_changes(entry):

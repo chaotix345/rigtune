@@ -39,16 +39,15 @@ class MatrixTest(unittest.TestCase):
         self.assertEqual(set(), e2e_matrix.RETIRED & set(e2e_matrix.gametest_matrix.nodes(REPO)))
 
     def test_a_row_on_a_retired_node_is_an_error_not_a_dropped_row(self):
-        # Every table that pins a row to a node: the brand leg, 0.1.0's seeds (DEFAULT_NODE), the stale seeds, the
-        # handover. A retired node's rows would otherwise just vanish, as nodes() no longer lists it.
+        # Every table that pins a row to a node: the brand leg, 0.1.0's seeds (DEFAULT_NODE), the handovers. The stale
+        # seeds run on every node. A retired node's rows would otherwise just vanish, as nodes() no longer lists it.
         root = repo_with("26.3")
         for tier in e2e_matrix.TIERS:
             with mock.patch.object(e2e_matrix, "BRAND_NODE", "26.2"):
                 with self.assertRaisesRegex(ValueError, r"brand-theseus.*26\.2"):
                     e2e_matrix.rows(root, tier)
-        for table, value, row in (("STALE_SEEDS", {"s": "26.2"}, "seeded-s"), ("SEEDS", {"s": "0.4.0+mc26.2"}, "seeded-s"),
-                                  ("SEEDS", {"s": "0.1.0"}, "seeded-s"),
-                                  ("HANDOVER_FROM", "0.4.0+mc26.2", "handover-from-0.4.0-dh")):
+        for table, value, row in (("SEEDS", {"s": "0.4.0+mc26.2"}, "seeded-s"), ("SEEDS", {"s": "0.1.0"}, "seeded-s"),
+                                  ("HANDOVER_FROM", ("0.5.2+mc26.3", "0.4.0+mc26.2"), "handover-from-0.4.0-dh")):
             with mock.patch.object(e2e_matrix, table, value):
                 with self.assertRaisesRegex(ValueError, re.escape(row) + r".*26\.2"):
                     e2e_matrix.rows(root, "release")
@@ -59,7 +58,6 @@ class MatrixTest(unittest.TestCase):
         self.assertIn("26.2", e2e_matrix.RETIRED)
         self.assertEqual("26.2", e2e_matrix.node_of("0.1.0"))
         self.assertEqual({}, e2e_matrix.SEEDS)
-        self.assertEqual({"26.3"}, set(e2e_matrix.STALE_SEEDS.values()))
         self.assertEqual("26.3", e2e_matrix.BRAND_NODE)
 
     def test_a_retired_node_s_released_jars_are_skipped(self):
@@ -71,7 +69,15 @@ class MatrixTest(unittest.TestCase):
     def test_the_push_tier_is_the_newest_release_to_new_on_each_node(self):
         # 26.4 has no released RigTune yet, so it has no push row.
         rows = e2e_matrix.rows(REPO, "push")
-        self.assertEqual([("upgrade-from-0.4.0", "26.3", "0.4.0+mc26.3")], [(r["id"], r["mc"], r["old"]) for r in rows])
+        self.assertEqual([("upgrade-from-0.5.2", "26.3", "0.5.2+mc26.3")], [(r["id"], r["mc"], r["old"]) for r in rows])
+
+    def test_an_upgrade_from_0_5_or_later_ends_with_the_new_version_undoing_the_old_one_s_apply(self):
+        # 0.5.2 also disables a test mod in the Apply that updates it; the new version then undoes that Apply (its own
+        # jars are skipped) and starts once more.
+        args = {r["old"]: shlex.split(r["args"]) for r in e2e_matrix.rows(REPO, "release") if r["id"].startswith("upgrade-from-")}
+        self.assertEqual(["--legacy-disable", "--expect-history", "auto", "--undo-after-update"], args["0.5.2+mc26.3"])
+        for old in ("0.4.0+mc26.3", "0.3.0+mc26.3", "0.2.0+mc26.3"):
+            self.assertEqual(["--expect-history", "auto"], args[old], old)
 
     def test_the_release_tier_contains_the_push_tier(self):
         release = e2e_matrix.rows(REPO, "release")
@@ -82,11 +88,14 @@ class MatrixTest(unittest.TestCase):
         rows = e2e_matrix.rows(REPO, "release")
         by_node = {mc: sorted(r["id"] for r in rows if r["mc"] == mc) for mc in ("26.3", "26.4")}
         self.assertEqual({"26.3", "26.4"}, {r["mc"] for r in rows})
-        self.assertEqual(sorted(["upgrade-from-0.4.0", "upgrade-from-0.3.0", "upgrade-from-0.2.0", "handover-from-0.4.0-dh",
+        self.assertEqual(sorted(["upgrade-from-0.5.2", "upgrade-from-0.4.0", "upgrade-from-0.3.0", "upgrade-from-0.2.0",
+                                 "handover-from-0.5.2-dh", "handover-from-0.4.0-dh",
                                  "seeded-v010-dh-app-reinstalled", "seeded-v010-dh-app-reinstalled-disabled", "brand-theseus",
                                  "undo-profiles", "undo-settings", "helper-kill", "downgrade-to-0.4.0", "downgrade-to-0.3.0"]),
                          by_node["26.3"])
-        self.assertEqual(sorted(["undo-profiles", "undo-settings", "helper-kill"]), by_node["26.4"])
+        # 26.4 has no released RigTune: the stale seeds (state an older version wrote, fake jars) are its start on old state.
+        self.assertEqual(sorted(["seeded-v010-dh-app-reinstalled", "seeded-v010-dh-app-reinstalled-disabled",
+                                 "undo-profiles", "undo-settings", "helper-kill"]), by_node["26.4"])
 
     def test_old_jars_tags_and_digests_come_from_released(self):
         for row in e2e_matrix.rows(REPO, "release"):
@@ -104,7 +113,8 @@ class MatrixTest(unittest.TestCase):
 
     def test_nodes_follow_the_versions_folder(self):
         rows = e2e_matrix.rows(repo_with("26.3", "26.4", "26.9"), "release")
-        self.assertEqual(["helper-kill", "undo-profiles", "undo-settings"], sorted(r["id"] for r in rows if r["mc"] == "26.9"))
+        self.assertEqual(["helper-kill", "seeded-v010-dh-app-reinstalled", "seeded-v010-dh-app-reinstalled-disabled", "undo-profiles",
+                          "undo-settings"], sorted(r["id"] for r in rows if r["mc"] == "26.9"))
         self.assertEqual([], [r for r in e2e_matrix.rows(repo_with("26.3", "26.4", "26.9"), "push") if r["mc"] == "26.9"])
         self.assertEqual({"26.3"}, {r["mc"] for r in e2e_matrix.rows(repo_with("26.3"), "release")})
 
@@ -113,7 +123,7 @@ class MatrixTest(unittest.TestCase):
         # Sodium (a staged config target), so such a node runs the undo scenario without it, never crashing the tier.
         root = repo_with("26.9", sodium=False)
         self.assertEqual([("helper-kill", "--scenario helper-kill"), ("undo", "--scenario undo")],
-                         sorted((r["id"], r["args"]) for r in e2e_matrix.rows(root, "release")))
+                         sorted((r["id"], r["args"]) for r in e2e_matrix.rows(root, "release") if not r["id"].startswith("seeded-")))
 
     def test_ids_are_unique_per_node_and_shell_safe(self):
         rows = e2e_matrix.rows(REPO, "release")

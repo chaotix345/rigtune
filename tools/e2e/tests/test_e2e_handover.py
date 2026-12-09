@@ -150,9 +150,11 @@ class ScenarioTest(unittest.TestCase):
         return su.Run(su.parse_args(["--name", "h", "--scenario", "handover", "--mc", mc, "--old-jar", "a.jar", "--new-jar", "b.jar",
                                      "--work", str(tmp), "--java-home", "jdk", "--lock", "none"]))
 
-    def test_one_release_row_on_26_3_from_0_4_0(self):
+    def test_release_rows_on_26_3_from_0_5_2_and_0_4_0(self):
+        # 0.5.2 is the release most players carry pending ops from into 0.6.0.
         rows = [r for r in e2e_matrix.rows(REPO, "release") if r["id"].startswith("handover")]
-        self.assertEqual([("handover-from-0.4.0-dh", "26.3", "0.4.0+mc26.3", "--scenario handover")],
+        self.assertEqual([("handover-from-0.5.2-dh", "26.3", "0.5.2+mc26.3", "--scenario handover"),
+                          ("handover-from-0.4.0-dh", "26.3", "0.4.0+mc26.3", "--scenario handover")],
                          [(r["id"], r["mc"], r["old"], r["args"]) for r in rows])
         self.assertEqual([], [r for r in e2e_matrix.rows(REPO, "push") if r["id"].startswith("handover")])
 
