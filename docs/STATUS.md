@@ -140,10 +140,11 @@ Never archived or trimmed. Everything Charlie has confirmed or decided; check he
 - 13 Dec: **the Backlog is paused** ("i need to preserve claude usage please dont do any backlog"): no Backlog workers, Sunday burns or evening starts until he says otherwise.
 - 23 Nov: Gemini Neon writes prose people read (docs/hq.md "Writing with Gemini Neon").
 - 15 Dec: risky PRs get Fable 5.2 plus a Gemini Neon second opinion, never Codex/Sol. GPT-6.3 Astra only as a last resort, with a one-line copy to the coordinating thread saying why ("rigtune same as sixthman").
+- 16 Dec (all HQs): when Charlie runs `/compact` on HQ himself, HQ stays in the same thread (reloads the hq skill, re-reads STATUS.md) with no handover, unless it's past ~1,200 items or has lost track of something. Automatic compactions still hand over. (HQ's 15 Dec call to skip the handover was right.)
 - Standing: nothing to the coordinating thread between 23:00 and 07:00 unless urgent; leave Chrome and its myTimetable tab alone; no Claude attribution in commits or PRs (CLAUDE.md).
 
 Open questions (carry these across a handover with their context; re-check the record before relaying):
-- 15 Dec: HQ skipped the after-compaction handover because Charlie ran `/compact` himself at 154 items and asked to save usage; the daily summary asked whether he'd rather it hand over anyway. No answer yet. Until he says, a manual `/compact` doesn't trigger a handover; ~1,200 items still does.
+- None.
 
 ## Waiting on others
 - Nvidium: a build that accepts Sodium 0.9.4 (Dated reminders).
