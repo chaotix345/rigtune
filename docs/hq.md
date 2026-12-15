@@ -89,9 +89,9 @@ Charlie's coordinating thread is `mcp:4bd6deec-dced-4173-9e7e-02aa4ec53624` (sin
 
 Use Gemini Neon for copywriting and other prose that people read, while his (small) plan has usage left: `delegate_task` with `target: {providerInstanceId: "antigravity", model: "gemini-4-neon"}`. For RigTune that's rare: the Modrinth description (docs/modrinth/), README, CHANGELOG and release notes, never code. Give it the facts and the voice, then check the result yourself (accuracy against the code, no invented claims, `unslop`) before it ships. If Neon is unavailable or out of usage, use Claude instead and say so. Neon is also the second reviewer on risky PRs (above); Codex/Sol isn't used for reviews (Charlie, 15 Dec 2026).
 
-## No GPT-6.3 Astra (Charlie, 15 Dec 2026)
+## GPT-6.3 Astra: last resort only (Charlie, 15 Dec 2026)
 
-Charlie has little Astra usage and keeps it for Chalkline, Smoov and Ecom (sixthman only if very needed): "i only want astra to be used on chalkline, smoov and ecom. sixthman if its very needed... i dont have much of it so need to use wisely accross all of the hqs". RigTune never uses GPT-6.3 Astra (workers, delegates, reviews) unless he says otherwise.
+Charlie has little Astra usage and keeps it mainly for Chalkline, Smoov and Ecom: "i only want astra to be used on chalkline, smoov and ecom. sixthman if its very needed... i dont have much of it so need to use wisely accross all of the hqs", then "rigtune same as sixthman". RigTune uses GPT-6.3 Astra (workers, delegates) only as a last resort, when a job truly needs it and nothing else will do, and sends the coordinating thread a one-line copy each time saying why. Never for reviews (Fable and Neon, above).
 
 ## Settling threads: worktrees get deleted (18 Nov, from Blindstamp HQ)
 
