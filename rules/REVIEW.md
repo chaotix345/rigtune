@@ -3,44 +3,32 @@
 Target MC versions: 26.4, 26.3, 26.2. Newest: 26.4.
 
 ## Summary
-- New upstream mods to triage: 7
-- Rule mods with a status or removal concern: 0
-- Rule mods missing a Fabric build for 26.4: 16
+- New upstream mods to triage: 2
+- Rule mods with a status or removal concern: 3
+- Rule mods missing a Fabric build for 26.4: 5
 - Rules changed or omitted in rules-v1.json: 51
 
 ## (a) Upstream mods not yet tracked in knowledge.json
 | slug | title | pack(s) | optimization category |
 |---|---|---|---|
 | adaptive-tooltips | Adaptive Tooltips | Additive | no |
-| cubes-without-borders | Cubes Without Borders | Fabulously Optimized | no |
-| language-reload | Language Reload | Fabulously Optimized | yes |
-| paginatedadvancements | Paginated Advancements & Custom Frames | Fabulously Optimized | no |
-| polytone | Polytone | Fabulously Optimized | no |
-| puzzle | Puzzle | Fabulously Optimized, Additive | no |
-| zfastsurface | Fast Surface | Additive | yes |
+| cubes-without-borders | Cubes Without Borders | Fabulously Optimized, Additive | no |
 
 ## (b) Rule mods needing a status check
-None found.
+| slug | title | reason |
+|---|---|---|
+| zfastnoise | Fast Noise | removed from both Fabulously Optimized and Additive |
+| zmaterial-rule-compiler | Material Rule Compiler | removed from both Fabulously Optimized and Additive |
+| fastquit | FastQuit | removed from both Fabulously Optimized and Additive |
 
 ## (c) Rule mods with no Fabric release for 26.4
 | slug | title |
 |---|---|
-| ferrite-core | FerriteCore |
-| modernfix-mvus | ModernFix-mVUS |
-| moreculling | More Culling |
-| ixeris | Ixeris |
-| krypton | Krypton |
-| structure-layout-optimizer | Structure Layout Optimizer |
 | zfastnoise | Fast Noise |
 | zmaterial-rule-compiler | Material Rule Compiler |
-| asynclogger | Async Logger |
-| sodium-extra | Sodium Extra |
 | nvidium | Nvidium |
-| renderscale | RenderScale |
 | vulkanmod | VulkanMod |
 | fastquit | FastQuit |
-| debugify | Debugify |
-| distanthorizons | Distant Horizons |
 
 ## (d) Omitted from rules-v1.json
 0.1.x clients read rules-v1.json, the v1 projection of these rules. Check that nothing below makes 0.1.x less safe, in particular that an omitted setting entry doesn't change which entry wins for a key.

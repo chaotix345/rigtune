@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "revision": 25,
-  "generatedAt": "2026-12-09T01:21:19Z",
+  "revision": 26,
+  "generatedAt": "2026-12-14T18:28:57Z",
   "gpuTiers": [
     {
       "pattern": "(?i)llvmpipe|softpipe|lavapipe|SwiftShader|Microsoft Basic Render|GDI Generic",
@@ -674,7 +674,7 @@
       "defaultSelected": false,
       "upstream": {
         "fabulouslyOptimized": false,
-        "additive": true
+        "additive": false
       }
     },
     {
@@ -698,7 +698,7 @@
       "defaultSelected": false,
       "upstream": {
         "fabulouslyOptimized": false,
-        "additive": true
+        "additive": false
       }
     },
     {
@@ -893,8 +893,8 @@
       },
       "conflictsWith": [],
       "upstream": {
-        "fabulouslyOptimized": true,
-        "additive": true
+        "fabulouslyOptimized": false,
+        "additive": false
       }
     },
     {
@@ -2775,18 +2775,29 @@
   ],
   "availability": {
     "26.4": [
+      "asynclogger",
       "badoptimizations",
       "better-block-entities",
       "c2me-fabric",
+      "debugify",
+      "distanthorizons",
       "dynamic-fps",
       "entityculling",
+      "ferrite-core",
       "immediatelyfast",
+      "ixeris",
+      "krypton",
       "lambdynamiclights",
       "lithium",
+      "modernfix-mvus",
       "moonrise-opt",
+      "moreculling",
       "particle-core",
+      "renderscale",
       "scalablelux",
-      "sodium"
+      "sodium",
+      "sodium-extra",
+      "structure-layout-optimizer"
     ],
     "26.3": [
       "asynclogger",
@@ -2849,7 +2860,7 @@
   },
   "upstream": {
     "fabulouslyOptimized": {
-      "mcVersion": "26.3",
+      "mcVersion": "26.4",
       "slugs": [
         "animaticarefabricated",
         "better-block-entities",
@@ -2864,20 +2875,17 @@
         "cubes-without-borders",
         "debugify",
         "dynamic-fps",
-        "e4mc",
         "entity-model-features",
         "entityculling",
         "entitytexturefeatures",
         "fabric-api",
         "fabric-language-kotlin",
-        "fastquit",
         "ferrite-core",
         "forge-config-api-port",
         "immediatelyfast",
         "iris",
         "ixeris",
         "lambdynamiclights",
-        "language-reload",
         "lithium",
         "main-menu-credits",
         "mixintrace-reborn",
@@ -2885,48 +2893,38 @@
         "modmenu",
         "morechathistory",
         "moreculling",
-        "optigui",
-        "paginatedadvancements",
         "placeholder-api",
-        "polytone",
-        "puzzle",
         "reeses-sodium-options",
         "renice-shot",
-        "rrls",
-        "skyboxify",
         "sodium",
         "sodium-extra",
-        "sodium-shadowy-path-blocks",
         "yacl",
         "zoomify"
       ]
     },
     "additive": {
-      "mcVersion": "26.3",
+      "mcVersion": "26.4",
       "slugs": [
         "adaptive-tooltips",
         "animaticarefabricated",
         "asynclogger",
         "better-block-entities",
         "c2me-fabric",
-        "calcmod",
         "cape-provider",
         "cloth-config",
         "configmanager",
         "continuity",
         "controlify",
         "crash-assistant",
+        "cubes-without-borders",
         "cull-fewer-leaves",
         "dynamic-fps",
-        "e4mc",
-        "ears",
         "entity-model-features",
         "entityculling",
         "entitytexturefeatures",
         "esf",
         "fabric-api",
         "fabric-language-kotlin",
-        "fastquit",
         "fastserverpings",
         "ferrite-core",
         "fzzy-config",
@@ -2940,10 +2938,9 @@
         "main-menu-credits",
         "modernfix-mvus",
         "modmenu",
-        "optigui",
         "particle-core",
-        "puzzle",
         "quick-pack",
+        "reeses-sodium-options",
         "renderscale",
         "resourceful-config",
         "scalablelux",
@@ -2955,9 +2952,6 @@
         "vmp-fabric",
         "yacl",
         "zconfig",
-        "zfastnoise",
-        "zfastsurface",
-        "zmaterial-rule-compiler",
         "zoomify"
       ]
     }
