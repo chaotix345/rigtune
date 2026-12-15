@@ -128,6 +128,23 @@ HQ owns this file and rewrites it (not appends). Workers report to HQ instead of
 - 2026-11-16: HQ may release 0.6.0 when it's ready, without asking again ("i'm authorising u to release 0.6.0 when time comes"). Conditions: MC 26.4 released with Sodium and Iris builds; the full review (Fable and Codex for risky parts), gate, green main and a passing dry run (docs/hq.md "Releasing"); the result to Charlie after (the heads-up before the tag was dropped by the 9 Dec standing approval). Modrinth listing edits beyond the release itself need his login, so they stay his.
 - 2026-11-09: HQ makes the internal decisions and orchestrates on its own: which workers to start and when, backlog burns, reviews and merges (Charlie: "i'm authorising u to make those decisions and orchestrate urself"). Outward actions (releases beyond the pre-approved patch releases, Modrinth edits, comments or replies, contacting anyone, sign-ups, spend) still need his OK each time, per CLAUDE.md.
 
+## Settled with Charlie
+Never archived or trimmed. Everything Charlie has confirmed or decided; check here (then "Approved by Charlie", git history of this file, memory and past HQ threads with `t3_thread_search`) before asking him anything, and add his answer here the same turn he gives it (hq skill lesson, 16 Dec). "Approved by Charlie" above is part of this record.
+- 6 Nov: RigTune is a portfolio piece; Modrinth going public comes first; about 15 min a week of his time; budget $0; stays under chaotix345; GitHub CI stays on (public repo, free runners).
+- 27 Sep: the `workerCpuMs5s` 300 ms ceiling and the other ceilings stay strict; only per-call ns budgets may move.
+- 11 Nov and 10 Dec: Modrinth moderation: send no status requests; after the one 10 Dec note, post nothing more unless a moderator writes. The listing copy, disclosures and gallery were settled with him on 10 Dec.
+- 10 Dec: the Modrinth PAT `rigtune-modrinth-pat` is HQ's for listing edits and the moderation thread; don't ask for Modrinth access again.
+- 16 Nov: 0.6.0 is for 26.3 and 26.4; 0.5.2 stays on Modrinth for 26.2 players.
+- 26 Nov: workers may work past 23:00; they push by 03:00 and start no gate after about 02:45.
+- 9 Dec: the HQ thread is not pinned. The nightly 03:30 restart is permanent; resuming Windows Update is his separate call.
+- 13 Dec: **the Backlog is paused** ("i need to preserve claude usage please dont do any backlog"): no Backlog workers, Sunday burns or evening starts until he says otherwise.
+- 23 Nov: Gemini Neon writes prose people read (docs/hq.md "Writing with Gemini Neon").
+- 15 Dec: risky PRs get Fable 5.2 plus a Gemini Neon second opinion, never Codex/Sol. GPT-6.3 Astra only as a last resort, with a one-line copy to the coordinating thread saying why ("rigtune same as sixthman").
+- Standing: nothing to the coordinating thread between 23:00 and 07:00 unless urgent; leave Chrome and its myTimetable tab alone; no Claude attribution in commits or PRs (CLAUDE.md).
+
+Open questions (carry these across a handover with their context; re-check the record before relaying):
+- 15 Dec: HQ skipped the after-compaction handover because Charlie ran `/compact` himself at 154 items and asked to save usage; the daily summary asked whether he'd rather it hand over anyway. No answer yet. Until he says, a manual `/compact` doesn't trigger a handover; ~1,200 items still does.
+
 ## Waiting on others
 - Nvidium: a build that accepts Sodium 0.9.4 (Dated reminders).
 
@@ -166,6 +183,7 @@ Internal-only, low-risk tasks for quota that would otherwise go unused (hq skill
 - This PC ran short of memory on 6 Nov with four workers building: two Gradle runs died with out-of-memory errors and passed on retry. Charlie found the main cause on 7 Nov, a kernel memory leak in an Acronis driver, now uninstalled (see "HQ" for the RAM runbook). Since 8 Nov every local gate runs through the shared gate queue (2 at once across all projects, 3 GB free RAM to start), and up to 4 workers may run (docs/hq.md "The gate", "Workers").
 
 ## Recent changes
+- 2026-12-16 New "Settled with Charlie" section (never archived): his decisions in one place, checked before asking him anything, plus open questions that travel across handovers (hq skill lesson, Charlie via the coordinating thread).
 - 2026-12-15 Reviewers (Charlie, via the coordinating thread, all HQs): risky PRs now get Fable 5.2 plus a Gemini Neon second opinion (antigravity, gemini-4-neon, thought level high); Codex/Sol is no longer used for reviews. If Neon is out of quota, Fable reviews alone and the merge note says so. Also (Charlie, same day, "rigtune same as sixthman"): RigTune uses GPT-6.3 Astra only as a last resort, with a one-line copy to the coordinating thread saying why; he keeps it mainly for Chalkline, Smoov and Ecom. docs/hq.md updated for both.
 - 2026-12-15 Daily: **rules r26 live** (PR #163, the 14 Dec bot run; raw v1 and v2 both 26): 26.4 availability for 11 more mods, Krypton on 26.4 with the e4mc conflict kept, pack lists moved to the 26.4 packs. No mod or setting changes, so HQ reviewed it alone; gated on its head and main green after merge. MC 26.4.1-rc-2 is out (no release yet). Otherwise quiet: 0 issues, 0 alerts, Modrinth still "processing". No handover after this run although the thread was compacted: Charlie ran `/compact` himself at 154 items, and a handover would spend the usage he asked to save.
 - 2026-12-14 Weekly review. A quiet week for users after the 0.6.0 release (9 Dec): 0 issues, Modrinth still "processing" (32 downloads, 1 follower), GitHub release downloads are CI. CI green on main all week; the one failed build was a scratch branch. No rules PR yet (the Monday bot runs late; expect r26 with 26.4 availability for about nine more mods). Next: the 26.4.1 hotfix steps when it releases, the r26 rules PR, and the held Krypton/Nvidium follow-ups (21 Dec). Backlog unchanged (5 items) and still paused. Housekeeping: the four 13 Dec Backlog worktrees and the 11-14 Dec HQ worktree removed (all clean, threads settled), and 8 merged local branches deleted.
