@@ -27,7 +27,7 @@ export JAVA_HOME="C:/Dev/Tools/jdk/jdk-25.0.4.1+1"
 python -m unittest discover -s tools/tests
 ```
 
-Both must pass, unpiped, before any PR and any merge. `FrameHookBudgetTest` can fail when this PC is low on memory: rerun it alone and say so. Run client game tests (`./gradlew :<mc>:runClientGameTest`) only when a change needs them, one version at a time. After regenerating rules, rerun `./gradlew test`. Commit `src/` in the committed active version: `./gradlew "Reset active project"` first (CONTRIBUTING.md).
+Both must pass, unpiped, before any PR and any merge. Docs-only changes (only `.md` files, nothing under `rules/`, `src/` or `tools/`) skip the local gate; CI still runs on the PR (Charlie, 16 Dec 2026: "u dont need to run the full fucken gate on docs stuff"). `FrameHookBudgetTest` can fail when this PC is low on memory: rerun it alone and say so. Run client game tests (`./gradlew :<mc>:runClientGameTest`) only when a change needs them, one version at a time. After regenerating rules, rerun `./gradlew test`. Commit `src/` in the committed active version: `./gradlew "Reset active project"` first (CONTRIBUTING.md).
 
 ## Where things are
 
