@@ -142,6 +142,7 @@ Never archived or trimmed. Everything Charlie has confirmed or decided; check he
 - 15 Dec: risky PRs get Fable 5.2 plus a Gemini Neon second opinion, never Codex/Sol. GPT-6.3 Astra only as a last resort, with a one-line copy to the coordinating thread saying why ("rigtune same as sixthman").
 - 16 Dec (all HQs): when Charlie runs `/compact` on HQ himself, HQ stays in the same thread (reloads the hq skill, re-reads STATUS.md) with no handover, unless it's past ~1,200 items or has lost track of something. Automatic compactions still hand over. (HQ's 15 Dec call to skip the handover was right.)
 - 16 Dec: **minimal mode until Mon 21 Dec 08:00** (his usage goes to Smoov and Ecom; the other HQs run "really minimally... unless ABSOLUTELY necessary"): no workers or delegates, Backlog stays paused, scheduled jobs are health checks only, and HQ acts only on something genuinely urgent, like a broken release. If 26.4.1 releases before then, its hotfix steps wait for Monday (the `~26.4` range already loads the jar). Resume normally after Mon 08:00.
+- 16 Dec: docs-only PRs (only `.md` files, nothing under `rules/`, `src/` or `tools/`) skip the local gate; CI still runs ("u dont need to run the full fucken gate on docs stuff it just takes ages").
 - Standing: nothing to the coordinating thread between 23:00 and 07:00 unless urgent; leave Chrome and its myTimetable tab alone; no Claude attribution in commits or PRs (CLAUDE.md).
 
 Open questions (carry these across a handover with their context; re-check the record before relaying):
