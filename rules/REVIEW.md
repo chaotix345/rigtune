@@ -1,11 +1,11 @@
 # RigTune rules update review
 
-Target MC versions: 26.4, 26.3, 26.2. Newest: 26.4.
+Target MC versions: 26.4.1, 26.4, 26.3, 26.2. Newest: 26.4.1.
 
 ## Summary
 - New upstream mods to triage: 2
-- Rule mods with a status or removal concern: 3
-- Rule mods missing a Fabric build for 26.4: 5
+- Rule mods with a status or removal concern: 0
+- Rule mods missing a Fabric build for 26.4.1: 10
 - Rules changed or omitted in rules-v1.json: 51
 
 ## (a) Upstream mods not yet tracked in knowledge.json
@@ -15,20 +15,21 @@ Target MC versions: 26.4, 26.3, 26.2. Newest: 26.4.
 | cubes-without-borders | Cubes Without Borders | Fabulously Optimized, Additive | no |
 
 ## (b) Rule mods needing a status check
-| slug | title | reason |
-|---|---|---|
-| zfastnoise | Fast Noise | removed from both Fabulously Optimized and Additive |
-| zmaterial-rule-compiler | Material Rule Compiler | removed from both Fabulously Optimized and Additive |
-| fastquit | FastQuit | removed from both Fabulously Optimized and Additive |
+None found.
 
-## (c) Rule mods with no Fabric release for 26.4
+## (c) Rule mods with no Fabric release for 26.4.1
 | slug | title |
 |---|---|
+| moreculling | More Culling |
+| krypton | Krypton |
 | zfastnoise | Fast Noise |
 | zmaterial-rule-compiler | Material Rule Compiler |
 | nvidium | Nvidium |
 | vulkanmod | VulkanMod |
 | fastquit | FastQuit |
+| debugify | Debugify |
+| particle-core | Particle Core |
+| distanthorizons | Distant Horizons |
 
 ## (d) Omitted from rules-v1.json
 0.1.x clients read rules-v1.json, the v1 projection of these rules. Check that nothing below makes 0.1.x less safe, in particular that an omitted setting entry doesn't change which entry wins for a key.

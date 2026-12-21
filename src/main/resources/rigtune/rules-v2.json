@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "revision": 26,
-  "generatedAt": "2026-12-14T18:28:57Z",
+  "revision": 27,
+  "generatedAt": "2026-12-21T10:03:11Z",
   "gpuTiers": [
     {
       "pattern": "(?i)llvmpipe|softpipe|lavapipe|SwiftShader|Microsoft Basic Render|GDI Generic",
@@ -2774,6 +2774,26 @@
     }
   ],
   "availability": {
+    "26.4.1": [
+      "asynclogger",
+      "badoptimizations",
+      "better-block-entities",
+      "c2me-fabric",
+      "dynamic-fps",
+      "entityculling",
+      "ferrite-core",
+      "immediatelyfast",
+      "ixeris",
+      "lambdynamiclights",
+      "lithium",
+      "modernfix-mvus",
+      "moonrise-opt",
+      "renderscale",
+      "scalablelux",
+      "sodium",
+      "sodium-extra",
+      "structure-layout-optimizer"
+    ],
     "26.4": [
       "asynclogger",
       "badoptimizations",
@@ -2860,7 +2880,7 @@
   },
   "upstream": {
     "fabulouslyOptimized": {
-      "mcVersion": "26.4",
+      "mcVersion": "26.4.1",
       "slugs": [
         "animaticarefabricated",
         "better-block-entities",
@@ -2896,20 +2916,24 @@
         "placeholder-api",
         "reeses-sodium-options",
         "renice-shot",
+        "rrls",
+        "skyboxify",
         "sodium",
         "sodium-extra",
+        "sodium-shadowy-path-blocks",
         "yacl",
         "zoomify"
       ]
     },
     "additive": {
-      "mcVersion": "26.4",
+      "mcVersion": "26.4.1",
       "slugs": [
         "adaptive-tooltips",
         "animaticarefabricated",
         "asynclogger",
         "better-block-entities",
         "c2me-fabric",
+        "calcmod",
         "cape-provider",
         "cloth-config",
         "configmanager",
@@ -2919,6 +2943,7 @@
         "cubes-without-borders",
         "cull-fewer-leaves",
         "dynamic-fps",
+        "ears",
         "entity-model-features",
         "entityculling",
         "entitytexturefeatures",
@@ -2938,6 +2963,7 @@
         "main-menu-credits",
         "modernfix-mvus",
         "modmenu",
+        "optigui",
         "particle-core",
         "quick-pack",
         "reeses-sodium-options",
