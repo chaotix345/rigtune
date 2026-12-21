@@ -1,6 +1,6 @@
 # Status
 
-HQ owns this file and rewrites it (not appends). Workers report to HQ instead of editing it. Last updated: 2026-12-21 by RigTune HQ.
+HQ owns this file and rewrites it (not appends). Workers report to HQ instead of editing it. Last updated: 2026-12-22 by RigTune HQ.
 
 ## HQ
 - Thread: <t3-thread://v2/bbbcce92-2183-4264-8848-ffb9dadcbe55/mcp:launch:54903c6e88f5a2fce61cb7a42e7019b6ed3c398a1b880e1d8e60f51eaa771932> ("RigTune HQ", since 14 Dec; not pinned, Charlie 9 Dec). Thread id: `mcp:launch:54903c6e88f5a2fce61cb7a42e7019b6ed3c398a1b880e1d8e60f51eaa771932` (workers `t3_thread_send` here). Project id: `951159fe-96cd-4205-939b-630793975b28`. Worktree: `C:\Users\Admin\.t3\worktrees\rigtune\chore-hq-20261214-1130-8da9e4d573549405` (HQ marker in its git dir, `C:\Dev\rigtune\.git\worktrees\chore-hq-20261214-1130-8da9e4d573549405\rigtune-hq`). Earlier HQs are retired and their markers deleted: <t3-thread://v2/bbbcce92-2183-4264-8848-ffb9dadcbe55/mcp:launch:b25ae5dfdc32948c50bf4110e968e7f4843bb61100db9993e6f868d4fbac1754> (11-14 Dec), <t3-thread://v2/bbbcce92-2183-4264-8848-ffb9dadcbe55/mcp:launch:c50d3a679ba1a9fd01dcff8e8e0d2e592b77e479fbe2c3044d7fd7e05253814c> (1-11 Dec), <t3-thread://v2/bbbcce92-2183-4264-8848-ffb9dadcbe55/mcp:launch:c2cc96e4b2b9618575e6032c4ae31d7afd7fc2b52e5952947f04b77a2c458f53> (30 Nov-1 Dec), <t3-thread://v2/bbbcce92-2183-4264-8848-ffb9dadcbe55/mcp:launch:f6239851193202426897d6fed4bb69c7dfbdb769c4541fdf999d03a71c9a484b> (16-30 Nov), <t3-thread://v2/bbbcce92-2183-4264-8848-ffb9dadcbe55/mcp:launch:2cab5c2f8a450a0caa41bc0c03a1456ead2851957b07681ca804a5f2e49f4ca0> (8-16 Nov) and <t3-thread://v2/bbbcce92-2183-4264-8848-ffb9dadcbe55/mcp:launch:1a6f4b05932c9083d4ba76e4ee9cf8df5f6b97d3b474dec8790b8c3b8db68746> (6-8 Nov).
@@ -14,7 +14,7 @@ HQ owns this file and rewrites it (not appends). Workers report to HQ instead of
 - No earlier coordinator threads or scheduled tasks exist in T3: v0.1-v0.5.1 ran as Claude Code CLI sessions (docs/PROGRESS.md, now history).
 
 ## Where it stands
-- **Modrinth: the listing was rejected on 14 Dec 23:26 UTC** (15 Dec 10:26 Sydney), with no moderator message on the thread and no reason in the notification ("Status has changed from Under review to Rejected"). `requested_status` is still approved. HQ only found it at the 21 Dec weekly: the public API answers 404 both while a project is in review and after it's rejected, and the dailies read only that (fixed in docs/hq.md). The versions stay uploaded (0.6.0+mc26.4 now lists 26.4.1). Next is Charlie's call (Waiting on Charlie, Open questions).
+- **Modrinth: rejected 14 Dec; RigTune stays GitHub-only** (Charlie, 22 Dec). The project page gives two reasons: AI-generated content (rule 6.2b: "not suitable to be published publicly on Modrinth"; resubmit only with "significant evidence" that it's primarily non-AI, "Otherwise, we ask that you do not resubmit") and the AI-made icon (rule 6.2a). RigTune was built by AI agents, so there's no contest and no resubmission. The project stays private and untouched; its versions stay uploaded. GitHub releases are RigTune's home. Other hosts (read-only check, 22 Dec): CurseForge's Moderation Policies (updated 22 Oct 2026) have one AI rule, "AI Misleading Content Disclosure": AI-modified showcase images that may misrepresent the mod need a visible disclaimer; nothing on AI-written code or icons. Its Minecraft ModJam 2026 rules ban AI avatars and gallery images, but only for that contest. A CurseForge listing would be Charlie's call.
 - Released: **0.6.0** (9 Dec 2026) for MC 26.3 and 26.4: tag v0.6.0 at 8b88d1c3, release run 48225430402; GitHub release v0.6.0 has main and sources jars for both. Modrinth versions 0.6.0+mc26.3 (YIbRtMFK) and 0.6.0+mc26.4 (GUMHP2Ot, game versions 26.4 and 26.4.1 since 21 Dec). 0.5.2 (7 Nov; nFIvBLPX, hhiDEjf1) stays the version for 26.2 players. The Modrinth description is the 0.5.2 rewrite (PR #65), with the 10 Dec fixes.
 - Rules: **r26 live on main** (15 Dec, PR #163; raw rules-v1.json and rules-v2.json both revision 26): availability and pack lists only (26.4 availability for 23 mods, packs on Fabulously Optimized and Additive for 26.4); Krypton keeps its e4mc conflict (r21). r25 (9 Dec, PR #149) added 26.4. 26.2 stays in the rules through `RULES_ONLY_VERSIONS` for offline 0.5.2 players. No 26.4.1 entries yet (Dated reminders). Older revisions: git history of this file and rules/REVIEW.md.
 - CI, week of 14-21 Dec: 39 build runs, 34 green, 5 cancelled (superseded), 0 failed, 0 re-runs; canary green (16 Dec) and rules bot green (14 Dec). Docs-only PRs skip the heavy jobs (PR #86). GitHub starts the Monday 03:00 UTC rules cron 5-7.5 h late every week, so the next daily, not the 16:00 weekly, usually opens the bot PR.
@@ -23,11 +23,12 @@ HQ owns this file and rewrites it (not appends). Workers report to HQ instead of
 - Ecosystem (21 Dec weekly): **MC 26.4.1 released 17 Dec**; the 0.6.0+mc26.4 jar works on it (mc_apidiff clean, 21 Dec). Fabric API 0.170.0 (26.3 and 26.4.1); Loader 0.20.1 still newest. New this week: Iris 1.12.5 (26.4/26.4.1), Lithium 0.27.1, Sodium Extra 0.9.10 (26.4.1), Better Block Entities 1.5.0, Ixeris 4.7.1, Structure Layout Optimizer 1.1.7, C2ME/ScalableLux/Moonrise 26.4.1 alphas, ImmediatelyFast 1.17.2 (26.3 only), Fabulously Optimized 16.1.0-alpha.2 (26.4.1). Nothing known breaks RigTune (patch and minor releases; Iris 1.12.5 not yet checked against RigTune's Iris reads, a small risk). The rules miss 26.4.1 until tonight's bot run. Nvidium: still 0.4.4-beta8 for 26.3 only; Krypton: no new jars. No new snapshot.
 
 ## Goals (Charlie, 6 Nov)
-- RigTune is a portfolio piece with steady downloads; getting the Modrinth listing public comes first. No deadline given.
+- RigTune is a GitHub-only portfolio piece (releases on GitHub) until another platform is confirmed to allow it (Charlie, 22 Dec; it replaced "getting the Modrinth listing public comes first"). No deadline given.
 - Charlie's time: about 15 minutes a week (approving releases, a ~15-minute laptop check per release). Budget: $0.
 - RigTune stays under his GitHub name (chaotix345). GitHub CI stays on.
 
 ## Release plan (6 Nov)
+0. **Before the next release:** release.yml still publishes to Modrinth and its verify step checks Modrinth. A worker removes both (and the Modrinth parts of the dry run and docs/hq.md "Releasing"), so releases go to GitHub only (Charlie, 22 Dec). Not urgent: no release is planned.
 1. **0.6.0: released 9 Dec** (MC 26.3 and 26.4; see "Where it stands"). The next patch (0.6.1) only if a bug needs code; rules fixes ship on main without a release. Deferred to 0.6.1 or later: the review-12/13 lows left, STUTTER-11's activity guard (needs data) and the AC5.14 re-run (needs Charlie's hardware). The next port is MC 26.5 when it comes (same path: canary, PR A behind `-alpha` blocks, PR B on the release). 0.5.2 (7 Nov) stays for 26.2.
 2. 0.6.0 history: port PR A (#106, 25 Nov), PR B (#149, 9 Dec), the 0.5.2 upgrade E2E (#151), the release PR (#152) and a dry-run fix (#153). Details in git history of this file and docs/v0.6/checklist.md. Left from it: the review-12/13 lows, STUTTER-11's activity guard (Backlog) and the AC5.14 re-run (needs Charlie's hardware).
 
@@ -102,7 +103,6 @@ HQ owns this file and rewrites it (not appends). Workers report to HQ instead of
 ## Waiting on Charlie
 | When | What | Notes |
 |---|---|---|
-| Now | Modrinth rejected the listing (14 Dec) with no reason HQ can see | Look at the project page and his email (moderators sometimes explain only there), then decide: fix and resubmit, ask the moderators why, or leave it. Resubmitting or posting on the thread is outward and his call (Settled, 11 Nov and 10 Dec). |
 | After the trip (his call) | AMD GPU driver update, if he still wants it; it didn't happen before he left as far as HQ knows. Keep the old installer for a rollback; the 0x141 timeouts predate the current driver. EXPO stays on and the BIOS stays unchanged until 10 Dec (decided 16 Nov). | Not HQ's to do, and not a trip ask. |
 | December | File the upstream Fabric API issue for the client game-test deadlock | Written, not filed: docs/v0.5/design/gametest-deadlock.md. Outward. Left until after the trip (11 Nov). |
 
@@ -124,10 +124,10 @@ HQ owns this file and rewrites it (not appends). Workers report to HQ instead of
 
 ## Settled with Charlie
 Never archived or trimmed. Everything Charlie has confirmed or decided; check here (then "Approved by Charlie", git history of this file, memory and past HQ threads with `t3_thread_search`) before asking him anything, and add his answer here the same turn he gives it (hq skill lesson, 16 Dec). "Approved by Charlie" above is part of this record.
-- 6 Nov: RigTune is a portfolio piece; Modrinth going public comes first; about 15 min a week of his time; budget $0; stays under chaotix345; GitHub CI stays on (public repo, free runners).
+- 6 Nov: RigTune is a portfolio piece; about 15 min a week of his time; budget $0; stays under chaotix345; GitHub CI stays on (public repo, free runners). ("Modrinth going public comes first" was replaced on 22 Dec, below.)
 - 27 Sep: the `workerCpuMs5s` 300 ms ceiling and the other ceilings stay strict; only per-call ns budgets may move.
 - 11 Nov and 10 Dec: Modrinth moderation: send no status requests; after the one 10 Dec note, post nothing more unless a moderator writes. The listing copy, disclosures and gallery were settled with him on 10 Dec.
-- 10 Dec: the Modrinth PAT `rigtune-modrinth-pat` is HQ's for listing edits and the moderation thread; don't ask for Modrinth access again.
+- 10 Dec: the Modrinth PAT `rigtune-modrinth-pat` is HQ's; don't ask for Modrinth access again. Since 22 Dec it's for read checks only.
 - 16 Nov: 0.6.0 is for 26.3 and 26.4; 0.5.2 stays on Modrinth for 26.2 players.
 - 26 Nov: workers may work past 23:00; they push by 03:00 and start no gate after about 02:45.
 - 9 Dec: the HQ thread is not pinned. The nightly 03:30 restart is permanent; resuming Windows Update is his separate call.
@@ -137,10 +137,11 @@ Never archived or trimmed. Everything Charlie has confirmed or decided; check he
 - 16 Dec (all HQs): when Charlie runs `/compact` on HQ himself, HQ stays in the same thread (reloads the hq skill, re-reads STATUS.md) with no handover, unless it's past ~1,200 items or has lost track of something. Automatic compactions still hand over. (HQ's 15 Dec call to skip the handover was right.)
 - 16 Dec: **minimal mode until Mon 21 Dec 08:00** (his usage goes to Smoov and Ecom; the other HQs run "really minimally... unless ABSOLUTELY necessary"): no workers or delegates, Backlog stays paused, scheduled jobs are health checks only, and HQ acts only on something genuinely urgent, like a broken release. If 26.4.1 releases before then, its hotfix steps wait for Monday (the `~26.4` range already loads the jar). Resume normally after Mon 08:00.
 - 16 Dec: docs-only PRs (only `.md` files, nothing under `rules/`, `src/` or `tools/`) skip the local gate; CI still runs ("u dont need to run the full fucken gate on docs stuff it just takes ages").
+- 22 Dec: **Modrinth is closed.** The rejection (AI-generated content, rule 6.2b; AI-made icon, 6.2a) is accepted: no contest, no resubmission, nothing posted on the moderation thread, no icon change. The project stays private and its versions untouched. Stop Modrinth-specific work; releases no longer upload there. RigTune is GitHub-only until another platform is confirmed to allow it, and any new listing is his call. (Asked the same day whether to post on the thread that RigTune is rigorously tested: HQ recommended not to, since testing doesn't answer an AI-content rule.)
 - Standing: nothing to the coordinating thread between 23:00 and 07:00 unless urgent; leave Chrome and its myTimetable tab alone; no Claude attribution in commits or PRs (CLAUDE.md).
 
 Open questions (carry these across a handover with their context; re-check the record before relaying):
-- 21 Dec: Modrinth rejected RigTune on 14 Dec with no visible reason. What next (resubmit after fixes, ask why, or leave it)? Asked in the 21 Dec weekly.
+- None.
 
 ## Waiting on others
 - Nvidium: a build that accepts Sodium 0.9.4 (Dated reminders).
@@ -180,6 +181,7 @@ Internal-only, low-risk tasks for quota that would otherwise go unused (hq skill
 - This PC ran short of memory on 6 Nov with four workers building: two Gradle runs died with out-of-memory errors and passed on retry. Charlie found the main cause on 7 Nov, a kernel memory leak in an Acronis driver, now uninstalled (see "HQ" for the RAM runbook). Since 8 Nov every local gate runs through the shared gate queue (2 at once across all projects, 3 GB free RAM to start), and up to 4 workers may run (docs/hq.md "The gate", "Workers").
 
 ## Recent changes
+- 2026-12-22 Modrinth closed (Charlie): no contest or resubmission, GitHub-only. CurseForge's AI rules checked (read-only).
 - 2026-12-21 Weekly: Modrinth rejected the listing 14 Dec (no reason seen); the daily now reads the status with the PAT. Otherwise quiet.
 - 2026-12-21 26.4.1 hotfix steps 1-2: the 0.6.0 jar checks clean on 26.4.1, and GUMHP2Ot lists 26.4.1. The rules wait for the bot run.
 - 2026-12-21 STATUS.md trimmed under 40 KB; job prompts gain the STATUS size check and the "Broken:" line (hq skill, 21 Dec).
@@ -194,4 +196,3 @@ Internal-only, low-risk tasks for quota that would otherwise go unused (hq skill
 - 2026-12-10 Charlie and HQ did the Modrinth fix list (disclosures, description, gallery); one note posted on the thread.
 - 2026-12-09 RigTune 0.6.0 released for MC 26.3 and 26.4; rules r25 live (PR #149).
 - 2026-12-09 Standing approval: HQ maintains and releases RigTune without asking ("Approved by Charlie").
-- 2026-12-08 PR #145: CI falls back to Google's Maven mirror on Central 429s; releases stay on Central.
