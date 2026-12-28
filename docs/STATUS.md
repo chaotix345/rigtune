@@ -2,9 +2,12 @@
 
 HQ owns this file and rewrites it (not appends). Workers report to HQ instead of editing it. Last updated: 2026-12-28 by RigTune HQ.
 
+> **RigTune is PAUSED (Charlie, 28 Dec 2026), HQ included**, to spend his Claude usage elsewhere. The three HQ jobs are disabled (`enabled: false`, not deleted), and so are the `update-rules` and `snapshot-canary` workflows (`gh workflow disable`). No workers, reviews, rules updates, ports or releases. Rules stay at r27 on main; 0.6.0 stays the release. CI on push and the monthly Dependabot stay on (public repo, free runners).
+> **To resume** (only when Charlie says so): `schedule_task` with `enabled: true` for the three job ids below; `gh workflow enable update-rules.yml` and `gh workflow enable snapshot-canary.yml` (`--repo chaotix345/rigtune`); then run a weekly review to catch up (MC versions, the mods in the rules, the first bot PR) and remove this note. If an HQ other than this thread resumes it, rebind the jobs to that thread (hq skill "Replacing HQ"). Dated reminders stay as written and are acted on from the first run after resuming.
+
 ## HQ
 - Thread: <t3-thread://v2/bbbcce92-2183-4264-8848-ffb9dadcbe55/mcp:launch:54903c6e88f5a2fce61cb7a42e7019b6ed3c398a1b880e1d8e60f51eaa771932> ("RigTune HQ", since 14 Dec; not pinned, Charlie 9 Dec). Thread id: `mcp:launch:54903c6e88f5a2fce61cb7a42e7019b6ed3c398a1b880e1d8e60f51eaa771932` (workers `t3_thread_send` here). Project id: `951159fe-96cd-4205-939b-630793975b28`. Worktree: `C:\Users\Admin\.t3\worktrees\rigtune\chore-hq-20261214-1130-8da9e4d573549405` (HQ marker in its git dir, `C:\Dev\rigtune\.git\worktrees\chore-hq-20261214-1130-8da9e4d573549405\rigtune-hq`). Earlier HQs are retired and their markers deleted: <t3-thread://v2/bbbcce92-2183-4264-8848-ffb9dadcbe55/mcp:launch:b25ae5dfdc32948c50bf4110e968e7f4843bb61100db9993e6f868d4fbac1754> (11-14 Dec), <t3-thread://v2/bbbcce92-2183-4264-8848-ffb9dadcbe55/mcp:launch:c50d3a679ba1a9fd01dcff8e8e0d2e592b77e479fbe2c3044d7fd7e05253814c> (1-11 Dec), <t3-thread://v2/bbbcce92-2183-4264-8848-ffb9dadcbe55/mcp:launch:c2cc96e4b2b9618575e6032c4ae31d7afd7fc2b52e5952947f04b77a2c458f53> (30 Nov-1 Dec), <t3-thread://v2/bbbcce92-2183-4264-8848-ffb9dadcbe55/mcp:launch:f6239851193202426897d6fed4bb69c7dfbdb769c4541fdf999d03a71c9a484b> (16-30 Nov), <t3-thread://v2/bbbcce92-2183-4264-8848-ffb9dadcbe55/mcp:launch:2cab5c2f8a450a0caa41bc0c03a1456ead2851957b07681ca804a5f2e49f4ca0> (8-16 Nov) and <t3-thread://v2/bbbcce92-2183-4264-8848-ffb9dadcbe55/mcp:launch:1a6f4b05932c9083d4ba76e4ee9cf8df5f6b97d3b474dec8790b8c3b8db68746> (6-8 Nov).
-- Jobs (three, all bound to this thread since 14 Dec):
+- Jobs (three, all bound to this thread since 14 Dec; **all disabled since 28 Dec**, the pause):
   - daily `scheduled-task:ac7491e7-f6fa-4090-bd58-3e2f08a4dd1a` (11:00 every day; first run 15 Dec 11:00)
   - weekly `scheduled-task:ea964a2b-bb1e-4b8b-98a9-e331869f0c90` (Mon 16:00; first run 14 Dec 16:00)
   - after-restart resume `scheduled-task:1839dced-9ccc-4b1f-bcef-db409da3030e` (03:45 every day; first run 15 Dec 03:45)
@@ -145,6 +148,7 @@ Never archived or trimmed. Everything Charlie has confirmed or decided; check he
 - 16 Dec: **minimal mode until Mon 21 Dec 08:00** (his usage goes to Smoov and Ecom; the other HQs run "really minimally... unless ABSOLUTELY necessary"): no workers or delegates, Backlog stays paused, scheduled jobs are health checks only, and HQ acts only on something genuinely urgent, like a broken release. If 26.4.1 releases before then, its hotfix steps wait for Monday (the `~26.4` range already loads the jar). Resume normally after Mon 08:00.
 - 16 Dec: docs-only PRs (only `.md` files, nothing under `rules/`, `src/` or `tools/`) skip the local gate; CI still runs ("u dont need to run the full fucken gate on docs stuff it just takes ages").
 - 22 Dec: **Modrinth is closed.** The rejection (AI-generated content, rule 6.2b; AI-made icon, 6.2a) is accepted: no contest, no resubmission, nothing posted on the moderation thread, no icon change. The project stays private and its versions untouched. Stop Modrinth-specific work; releases no longer upload there. RigTune is GitHub-only until another platform is confirmed to allow it, and any new listing is his call. (Asked the same day whether to post on the thread that RigTune is rigorously tested: HQ recommended not to, since testing doesn't answer an AI-content rule.)
+- 28 Dec: **RigTune is paused, HQ included** ("i lowkey wanna pause this project, rigtune, including HQ... so i can spent my claude usage and github minutes ect elsewhere"; then "ok pause it whenever best pls"). HQ's three jobs and the two scheduled workflows are off (note at the top of this file); the 28 Dec rules bot run was skipped (r27 already covers 26.4.1). Told: RigTune's GitHub minutes were already free (public repo), so the saving is Claude usage. Resume only on his word.
 - Standing: nothing to the coordinating thread between 23:00 and 07:00 unless urgent; leave Chrome and its myTimetable tab alone; no Claude attribution in commits or PRs (CLAUDE.md).
 
 Open questions (carry these across a handover with their context; re-check the record before relaying):
@@ -165,7 +169,7 @@ Open questions (carry these across a handover with their context; re-check the r
 |---|---|---|---|
 None.
 
-Workers are on (Charlie, 9 Nov); HQ starts them as needed. The PC restarts every night at 03:30. Since 26 Nov (Charlie), workers may work past 23:00. They push by 03:00 and stop cleanly, and no gate or long command starts after about 02:45. The 03:45 after-restart job resumes them (docs/hq.md "Workers" night rule and "Scheduled jobs").
+**Paused (28 Dec): no workers until Charlie resumes RigTune.** When running: workers are on (Charlie, 9 Nov); HQ starts them as needed. The PC restarts every night at 03:30. Since 26 Nov (Charlie), workers may work past 23:00. They push by 03:00 and stop cleanly, and no gate or long command starts after about 02:45. The 03:45 after-restart job resumes them (docs/hq.md "Workers" night rule and "Scheduled jobs").
 
 Also from PR #60's review: the 26.3 client game tests weren't run locally for #60 (CI ran them).
 
@@ -187,6 +191,7 @@ Internal-only, low-risk tasks for quota that would otherwise go unused (hq skill
 - This PC ran short of memory on 6 Nov with four workers building: two Gradle runs died with out-of-memory errors and passed on retry. Charlie found the main cause on 7 Nov, a kernel memory leak in an Acronis driver, now uninstalled (see "HQ" for the RAM runbook). Since 8 Nov every local gate runs through the shared gate queue (2 at once across all projects, 3 GB free RAM to start), and up to 4 workers may run (docs/hq.md "The gate", "Workers").
 
 ## Recent changes
+- 2026-12-28 RigTune paused (Charlie), HQ included: jobs and the rules-bot and canary workflows disabled. Resume steps at the top.
 - 2026-12-28 Weekly: quiet. Nvidium now accepts Sodium 0.9.4 (reminder done); DH 3.5.0 checked safe; bot PR due tomorrow.
 - 2026-12-22 Coordinating thread moved to 69e7eeca; compactions no longer hand over; new workers use Opus/Sonnet 5.6.
 - 2026-12-22 Rules r27 live (PR #176): 26.4.1 availability for 18 mods; pack lists moved to 26.4.1. Hotfix done.
@@ -201,4 +206,3 @@ Internal-only, low-risk tasks for quota that would otherwise go unused (hq skill
 - 2026-12-15 Rules r26 live (PR #163): 26.4 availability for 11 more mods; pack lists moved to 26.4.
 - 2026-12-14 HQ handed over to this thread (the old one was compacted); three jobs rebound to it.
 - 2026-12-13 Backlog paused (Charlie: preserve Claude usage); the four Backlog workers were stopped and settled.
-- 2026-12-12 The coordinating thread moved (id in docs/hq.md).
