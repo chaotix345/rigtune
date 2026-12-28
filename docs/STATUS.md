@@ -1,6 +1,6 @@
 # Status
 
-HQ owns this file and rewrites it (not appends). Workers report to HQ instead of editing it. Last updated: 2026-12-22 by RigTune HQ.
+HQ owns this file and rewrites it (not appends). Workers report to HQ instead of editing it. Last updated: 2026-12-28 by RigTune HQ.
 
 ## HQ
 - Thread: <t3-thread://v2/bbbcce92-2183-4264-8848-ffb9dadcbe55/mcp:launch:54903c6e88f5a2fce61cb7a42e7019b6ed3c398a1b880e1d8e60f51eaa771932> ("RigTune HQ", since 14 Dec; not pinned, Charlie 9 Dec). Thread id: `mcp:launch:54903c6e88f5a2fce61cb7a42e7019b6ed3c398a1b880e1d8e60f51eaa771932` (workers `t3_thread_send` here). Project id: `951159fe-96cd-4205-939b-630793975b28`. Worktree: `C:\Users\Admin\.t3\worktrees\rigtune\chore-hq-20261214-1130-8da9e4d573549405` (HQ marker in its git dir, `C:\Dev\rigtune\.git\worktrees\chore-hq-20261214-1130-8da9e4d573549405\rigtune-hq`). Earlier HQs are retired and their markers deleted: <t3-thread://v2/bbbcce92-2183-4264-8848-ffb9dadcbe55/mcp:launch:b25ae5dfdc32948c50bf4110e968e7f4843bb61100db9993e6f868d4fbac1754> (11-14 Dec), <t3-thread://v2/bbbcce92-2183-4264-8848-ffb9dadcbe55/mcp:launch:c50d3a679ba1a9fd01dcff8e8e0d2e592b77e479fbe2c3044d7fd7e05253814c> (1-11 Dec), <t3-thread://v2/bbbcce92-2183-4264-8848-ffb9dadcbe55/mcp:launch:c2cc96e4b2b9618575e6032c4ae31d7afd7fc2b52e5952947f04b77a2c458f53> (30 Nov-1 Dec), <t3-thread://v2/bbbcce92-2183-4264-8848-ffb9dadcbe55/mcp:launch:f6239851193202426897d6fed4bb69c7dfbdb769c4541fdf999d03a71c9a484b> (16-30 Nov), <t3-thread://v2/bbbcce92-2183-4264-8848-ffb9dadcbe55/mcp:launch:2cab5c2f8a450a0caa41bc0c03a1456ead2851957b07681ca804a5f2e49f4ca0> (8-16 Nov) and <t3-thread://v2/bbbcce92-2183-4264-8848-ffb9dadcbe55/mcp:launch:1a6f4b05932c9083d4ba76e4ee9cf8df5f6b97d3b474dec8790b8c3b8db68746> (6-8 Nov).
@@ -16,11 +16,11 @@ HQ owns this file and rewrites it (not appends). Workers report to HQ instead of
 ## Where it stands
 - **Modrinth: rejected 14 Dec; RigTune stays GitHub-only** (Charlie, 22 Dec). The project page gives two reasons: AI-generated content (rule 6.2b: "not suitable to be published publicly on Modrinth"; resubmit only with "significant evidence" that it's primarily non-AI, "Otherwise, we ask that you do not resubmit") and the AI-made icon (rule 6.2a). RigTune was built by AI agents, so there's no contest and no resubmission. The project stays private and untouched; its versions stay uploaded. GitHub releases are RigTune's home. Other hosts (read-only check, 22 Dec): CurseForge's Moderation Policies (updated 22 Oct 2026) have one AI rule, "AI Misleading Content Disclosure": AI-modified showcase images that may misrepresent the mod need a visible disclaimer; nothing on AI-written code or icons. Its Minecraft ModJam 2026 rules ban AI avatars and gallery images, but only for that contest. A CurseForge listing would be Charlie's call.
 - Released: **0.6.0** (9 Dec 2026) for MC 26.3 and 26.4: tag v0.6.0 at 8b88d1c3, release run 48225430402; GitHub release v0.6.0 has main and sources jars for both. Modrinth versions 0.6.0+mc26.3 (YIbRtMFK) and 0.6.0+mc26.4 (GUMHP2Ot, game versions 26.4 and 26.4.1 since 21 Dec). 0.5.2 (7 Nov; nFIvBLPX, hhiDEjf1) stays the version for 26.2 players. The Modrinth description is the 0.5.2 rewrite (PR #65), with the 10 Dec fixes.
-- Rules: **r27 live on main** (22 Dec, PR #176; raw rules-v1.json and rules-v2.json both revision 27): availability and pack lists only (new 26.4.1 availability for 18 mods, packs on Fabulously Optimized and Additive moved to 26.4.1); Krypton keeps its e4mc conflict (r21). Debugify and Particle Core gained 26.4.1 after the bot ran, so the 28 Dec run should add them (offline lists only; the client's online check wins). r26 (15 Dec, PR #163) filled 26.4; r25 (9 Dec, PR #149) added 26.4. 26.2 stays in the rules through `RULES_ONLY_VERSIONS` for offline 0.5.2 players. Older revisions: git history of this file and rules/REVIEW.md.
-- CI, week of 14-21 Dec: 39 build runs, 34 green, 5 cancelled (superseded), 0 failed, 0 re-runs; canary green (16 Dec) and rules bot green (14 Dec). Docs-only PRs skip the heavy jobs (PR #86). GitHub starts the Monday 03:00 UTC rules cron 5-7.5 h late every week, so the next daily, not the 16:00 weekly, usually opens the bot PR.
-- Artifacts: retention on every upload (PR #52: 7 days, release files 30). 319 on 21 Dec; a full CI run stores about 22 (0.4 GB). Billing stays $0 net (Numbers).
+- Rules: **r27 live on main** (22 Dec, PR #176; raw rules-v1.json and rules-v2.json both revision 27): availability and pack lists only (new 26.4.1 availability for 18 mods, packs on Fabulously Optimized and Additive moved to 26.4.1); Krypton keeps its e4mc conflict (r21). The 28 Dec bot run (GitHub starts it late, so the 29 Dec daily opens its PR) should add 26.4.1 for Debugify, Particle Core, Distant Horizons 3.5.0 and Nvidium 0.4.5-beta1 (Nvidium on 26.4 too) (offline lists only; the client's online check wins). r26 (15 Dec, PR #163) filled 26.4; r25 (9 Dec, PR #149) added 26.4. 26.2 stays in the rules through `RULES_ONLY_VERSIONS` for offline 0.5.2 players. Older revisions: git history of this file and rules/REVIEW.md.
+- CI, week of 21-27 Dec: 21 build runs, 19 green, 2 cancelled (superseded), 0 failed, 0 re-runs; canary green (23 Dec) and rules bot green (21 Dec). Docs-only PRs skip the heavy jobs (PR #86). GitHub starts the Monday 03:00 UTC rules cron 5-7.5 h late every week, so the next daily, not the 16:00 weekly, usually opens the bot PR.
+- Artifacts: retention on every upload (PR #52: 7 days, release files 30). 194 on 28 Dec; a full CI run stores about 22 (0.4 GB). Billing stays $0 net (Numbers).
 - Open issues: 0 (last: #133, the snapshot canary, opened and closed 3 Dec). No open security alerts.
-- Ecosystem (21 Dec weekly): **MC 26.4.1 released 17 Dec**; the 0.6.0+mc26.4 jar works on it (mc_apidiff clean, 21 Dec). Fabric API 0.170.0 (26.3 and 26.4.1); Loader 0.20.1 still newest. New this week: Iris 1.12.5 (26.4/26.4.1), Lithium 0.27.1, Sodium Extra 0.9.10 (26.4.1), Better Block Entities 1.5.0, Ixeris 4.7.1, Structure Layout Optimizer 1.1.7, C2ME/ScalableLux/Moonrise 26.4.1 alphas, ImmediatelyFast 1.17.2 (26.3 only), Fabulously Optimized 16.1.0-alpha.2 (26.4.1). Nothing known breaks RigTune (patch and minor releases; Iris 1.12.5 not yet checked against RigTune's Iris reads, a small risk). The rules miss 26.4.1 until tonight's bot run. Nvidium: still 0.4.4-beta8 for 26.3 only; Krypton: no new jars. No new snapshot.
+- Ecosystem (28 Dec weekly): MC 26.4.1 (17 Dec) is still the newest release, with no snapshot since; the 0.6.0+mc26.4 jar works on it (mc_apidiff clean, 21 Dec). No port due. Fabric API 0.170.1 (26.4.1, 22 Dec); Loader 0.20.1 still newest. New this week: **Distant Horizons 3.5.0** (24 Dec; 26.2, 26.3, 26.4 and 26.4.1), checked in the jar: all 7 `DistantHorizons.toml` keys RigTune writes, their class nesting and enum constants are there and `ConfigHandler` is byte-identical (sha1 565eab3faa), so nothing breaks. **Nvidium** 0.4.4-beta9-26.3 (23 Dec, accepts Sodium 0.9.2-0.9.4) and 0.4.5-beta1-26.4 (22 Dec, 26.4/26.4.1, Sodium 0.9.4): the 26.3 Apply dead end is gone. Also ModernFix 5.29.1 builds, Debugify 26.4.1.0, Structure Layout Optimizer 1.1.8 and zMaterial 1.1.6 (26.4), C2ME/BBE/ImmediatelyFast backports to older MC, Fabulously Optimized 16.1.0-alpha.3 and Additive 26.7.0 (26.4.1). Sodium, Iris and Lithium: nothing new. Krypton: no new jars. Iris 1.12.5 still not checked against RigTune's Iris reads (a small risk; a worker job once the pause lifts).
 
 ## Goals (Charlie, 6 Nov)
 - RigTune is a GitHub-only portfolio piece (releases on GitHub) until another platform is confirmed to allow it (Charlie, 22 Dec; it replaced "getting the Modrinth listing public comes first"). No deadline given.
@@ -90,7 +90,6 @@ HQ owns this file and rewrites it (not appends). Workers report to HQ instead of
 | 2026-12-14 | Issues (week from 7 Dec) | 0 opened, 0 closed; 0 open |
 | 2026-12-14 | Artifacts | 1,177, up from 407 (release week); 61 expire after 21 Dec |
 | 2026-12-14 | Billing, December to date (gross, $0 net) | 4,908 Linux minutes (US$29.45, `rigtune`) and US$1.39 storage (`rigtune`, 4,130 GB-hours), all discounted to $0. Up from 941 min and US$0.47 on 7 Dec (the release week's full CI). |
-
 | 2026-12-21 | Modrinth oBN6pcGa (HQ PAT) | **Rejected 14 Dec** (was "processing"); 32 downloads, 1 follower (no change). Per version unchanged: 0.6.0 2 + 2; 0.5.2 2 + 3 (26.2 + 26.3) |
 | 2026-12-21 | GitHub release downloads (main jars, 26.2 + 26.3; change since 14 Dec) | 0.1.0: 486 (+1); 0.2.0: 478 + 126 (0, +4); 0.3.0: 337 + 127 (0, +4); 0.4.0: 161 + 186 (0, +5); 0.5.0: 5 + 5; 0.5.1: 4 + 4; 0.5.2: 3 + 49 (0, +13); 0.6.0: 4 + 4 (26.3 + 26.4; +1, +1). CI E2E downloads. |
 | 2026-12-21 | GitHub repo | 0 stars, 0 forks, 0 watchers (no change) |
@@ -99,6 +98,13 @@ HQ owns this file and rewrites it (not appends). Workers report to HQ instead of
 | 2026-12-21 | Issues (week from 14 Dec) | 0 opened, 0 closed; 0 open |
 | 2026-12-21 | Artifacts | 319, down from 1,177 (the release week's expired) |
 | 2026-12-21 | Billing, December to date (gross, $0 net) | 6,032 Linux minutes (US$36.19, `rigtune`) and US$2.00 storage, all discounted to $0. Up 1,124 min and US$0.61 in a week. |
+| 2026-12-28 | GitHub release downloads (main jars, 26.2 + 26.3; change since 21 Dec) | 0.1.0: 486 (0); 0.2.0: 478 + 130 (0, +4); 0.3.0: 337 + 134 (0, +7); 0.4.0: 161 + 193 (0, +7); 0.5.0: 5 + 5; 0.5.1: 4 + 4; 0.5.2: 3 + 60 (0, +11); 0.6.0: 4 + 4 (26.3 + 26.4; no change). CI E2E downloads. (Modrinth closed, no longer counted.) |
+| 2026-12-28 | GitHub repo | 0 stars, 0 forks, 0 watchers (no change) |
+| 2026-12-28 | Traffic, daily (views/unique) | 23 Dec 1/1; 25 Dec 5/1; other days 20-26 Dec 0. 14-day total 8 views (3 unique), up from 3 (2). Referrers: github.com 2, search.brave.com 1. |
+| 2026-12-28 | Clones, daily (count/unique) | 20 Dec 2/1; 21 Dec 160/18; 22 Dec 141/24; 23 Dec 7/7; 24 Dec 5/4; 25 Dec 0; 26 Dec 1/1 (CI, the r27 PR and ops PRs). 14-day total 871 (132 unique), down from 1,839 (240). |
+| 2026-12-28 | Issues (week from 21 Dec) | 0 opened, 0 closed; 0 open |
+| 2026-12-28 | Artifacts | 194, down from 319 |
+| 2026-12-28 | Billing, December to date (gross, $0 net) | 6,717 Linux minutes (US$40.30, `rigtune`) and US$2.27 storage, all discounted to $0. Up 685 min and US$0.27 in a week. |
 
 ## Waiting on Charlie
 | When | What | Notes |
@@ -145,12 +151,11 @@ Open questions (carry these across a handover with their context; re-check the r
 - None.
 
 ## Waiting on others
-- Nvidium: a build that accepts Sodium 0.9.4 (Dated reminders).
+- None.
 
 ## Dated reminders
 - At all times: leave Chrome and its myTimetable tab alone (Smoov HQ uses it; the 9 Dec class allocation window has passed).
-- 2026-12-28: Nvidium vs Sodium 0.9.4. On 21 Dec (and 14 Dec) Nvidium still had only 0.4.4-beta8-26.3 (22 Nov, Sodium 0.9.2-0.9.3). If it still has no build that accepts Sodium 0.9.4, the fix is a rules worker that stops offering Nvidium where it can't install (Fable plus Neon review, live on merge). **Held while Charlie's usage pause stands** (Backlog): the dead end is safe (`VersionPins` refuses it at Apply). If Nvidium ships one, drop this row.
-- 2026-12-28 (then weekly): Krypton and e4mc. No new Krypton jars on 21 Dec. Krypton 0.3.3 (10 Dec) is for **26.4 only** ("a previous release did not properly support replacing client-side natives, that is fixed now"); astei closed #169 on 10 Dec ("moot given 26.4 is out"), so 26.3 keeps the stale 0.3.2 jars and its e4mc conflict stays. r26 (15 Dec) offers Krypton on 26.4 with the e4mc conflict still applied (the safe side). Dropping the conflict on 26.4 needs a worker to test 0.3.3 with e4mc first (PR #55 notes); **held while the usage pause stands**.
+- 2027-01-04 (then weekly): Krypton and e4mc. No new Krypton jars on 21 or 28 Dec. Krypton 0.3.3 (10 Dec) is for **26.4 only** ("a previous release did not properly support replacing client-side natives, that is fixed now"); astei closed #169 on 10 Dec ("moot given 26.4 is out"), so 26.3 keeps the stale 0.3.2 jars and its e4mc conflict stays. r26 (15 Dec) offers Krypton on 26.4 with the e4mc conflict still applied (the safe side). Dropping the conflict on 26.4 needs a worker to test 0.3.3 with e4mc first (PR #55 notes); **held while the usage pause stands**.
 
 ## Money
 - None spent. GitHub Pro via Education (to 29 Oct 2028). RigTune's Actions storage was fully discounted ($0 net).
@@ -173,6 +178,7 @@ Internal-only, low-risk tasks for quota that would otherwise go unused (hq skill
 - `tools/gametest_matrix.py` (and so `ci_streak.py`) and the Stonecutter-nodes test treat every folder under `versions/` as a node. After PR #149 dropped 26.2, any older checkout keeps an untracked `versions/26.2/build/`, and 12 Python tests then fail locally (HQ hit this on 9 Dec). Count only folders with a `gradle.properties` (or whatever marks a real node), with a test. Tools only.
 - Gradle asks Maven Central for Modrinth-only artifacts (the 7 Dec 429 was a request for Sodium's POM, which only maven.modrinth has). Declare maven.modrinth with `exclusiveContent` for its group in build.gradle so those lookups never touch Central; the built jars must stay byte-identical (PR #145's follow-up).
 - `tools/e2e/tests` (21 files name 26.2) run only in CI (`build.yml`), not in the local gate. Find out why, and either add them to the documented local checks or note why not (CONTRIBUTING.md), without changing CLAUDE.md's gate.
+- Iris 1.12.5 (26.4/26.4.1, mid-Dec) against what RigTune reads from Iris (`IrisCompat`, `iris.properties` keys), the same jar comparison as docs/research/mc263-mods-2026-12.md. Research only; a finding becomes its own fix brief.
 
 ## Housekeeping
 - 6 Nov: the six remote `scratch/*` proof branches deleted (local copies remain). 16 Nov: the five v0.5 branches (`fix/v05-awareness`, `fix/v05-r11-ws-b`, `research/v05-ci`, `research/v05-verify`, `local/v05-battery`) deleted locally and on GitHub after the audit (PR #81: everything worth keeping is on main). A bundle of all five is at `C:\Users\Admin\Documents\rigtune-archive\v05-research.bundle`, because `ci-robustness.md` and `verification-gaps.md` cite commits that were only on the two research branches (`git fetch <bundle> <branch>` restores one).
@@ -181,6 +187,7 @@ Internal-only, low-risk tasks for quota that would otherwise go unused (hq skill
 - This PC ran short of memory on 6 Nov with four workers building: two Gradle runs died with out-of-memory errors and passed on retry. Charlie found the main cause on 7 Nov, a kernel memory leak in an Acronis driver, now uninstalled (see "HQ" for the RAM runbook). Since 8 Nov every local gate runs through the shared gate queue (2 at once across all projects, 3 GB free RAM to start), and up to 4 workers may run (docs/hq.md "The gate", "Workers").
 
 ## Recent changes
+- 2026-12-28 Weekly: quiet. Nvidium now accepts Sodium 0.9.4 (reminder done); DH 3.5.0 checked safe; bot PR due tomorrow.
 - 2026-12-22 Coordinating thread moved to 69e7eeca; compactions no longer hand over; new workers use Opus/Sonnet 5.6.
 - 2026-12-22 Rules r27 live (PR #176): 26.4.1 availability for 18 mods; pack lists moved to 26.4.1. Hotfix done.
 - 2026-12-22 Modrinth closed (Charlie): no contest or resubmission, GitHub-only. CurseForge's AI rules checked (read-only).
@@ -195,4 +202,3 @@ Internal-only, low-risk tasks for quota that would otherwise go unused (hq skill
 - 2026-12-14 HQ handed over to this thread (the old one was compacted); three jobs rebound to it.
 - 2026-12-13 Backlog paused (Charlie: preserve Claude usage); the four Backlog workers were stopped and settled.
 - 2026-12-12 The coordinating thread moved (id in docs/hq.md).
-- 2026-12-10 Charlie and HQ did the Modrinth fix list (disclosures, description, gallery); one note posted on the thread.
